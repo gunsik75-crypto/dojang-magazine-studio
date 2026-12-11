@@ -49,6 +49,18 @@ curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojan
 - **Vercel / Cloudflare Pages** — 같은 방식으로 폴더 업로드.
 - **단일 파일** — `downloads/도장-매거진-스튜디오.html` 파일 하나만 아무 웹 호스팅에 올려도 동작합니다(샘플 사진이 파일 안에 들어 있음). 파일을 그대로 카톡·메일로 보내 더블클릭해도 열립니다.
 
+## 배포용 파일 다시 만들기
+
+`index.html`을 고친 뒤에는 아래 한 줄로 단일 파일판과 웹앱 zip을 다시 만듭니다.
+
+```bash
+cd projects/dojang-magazine-studio
+python3 build.py
+```
+
+- `downloads/도장-매거진-스튜디오.html` — 샘플 사진을 파일 안에 품은 단일 파일판
+- `downloads/도장매거진-스튜디오-웹앱.zip` — index.html · README.md · DEPLOY.md · assets/ · .gitignore
+
 ## 판매용으로 배포할 때 체크
 
 - 앱 코드에는 도장별 데이터가 들어 있지 않습니다. 각 관장님이 자기 브라우저에서 이름·로고·사진을 넣습니다(`localStorage`).

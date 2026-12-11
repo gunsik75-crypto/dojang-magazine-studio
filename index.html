@@ -171,6 +171,35 @@
   .bb-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
   .bb-btn:active{transform:translateY(1px)}
 
+  /* 퀵 포커스 툴바 (원형 포커스 모드, 캔버스 바로 아래) */
+  .focusbar{
+    width:100%;max-width:calc(58vh * .8);margin:8px auto 0;
+    background:var(--card);border:1px solid var(--gold-soft);border-radius:13px;
+    padding:9px 10px 10px;
+    box-shadow:0 16px 30px -24px rgba(14,22,36,.85),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  @supports (height: 100svh){ .focusbar{max-width:calc(58svh * .8);} }
+  @media (min-width: 900px){
+    .focusbar{max-width:calc((100vh - 178px) * .8);margin-top:10px}
+  }
+  @supports (height: 100svh){
+    @media (min-width: 900px){ .focusbar{max-width:calc((100svh - 178px) * .8)} }
+  }
+  .focusbar[hidden]{display:none}
+  .fb-orb{
+    flex:none;width:38px;height:38px;border-radius:50%;
+    background:var(--gold-wash);border:1px dashed var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .fb-orb b{
+    display:block;border-radius:50%;background:var(--gold);width:16px;height:16px;
+    transition:width .05s linear,height .05s linear;
+  }
+  .focusbar input[type="range"]{height:26px}
+  .focusbar input[type="range"]::-webkit-slider-thumb{width:23px;height:23px;margin-top:-10px;border-width:2.5px}
+  .focusbar input[type="range"]::-moz-range-thumb{width:19px;height:19px;border-width:2.5px}
+  .focusbar .bb-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:7px}
+
   .stage-actions{display:none;gap:9px;margin-top:14px;align-items:center;flex-wrap:wrap}
   .stage-actions .note{margin-left:auto;font-size:11px;letter-spacing:.06em;color:var(--ink-soft)}
 
@@ -348,17 +377,23 @@
   @media (min-width: 1240px){
     .app{grid-template-columns:minmax(420px,1fr) 452px;gap:46px}
   }
-  /* 넓은 화면에서 브러시 툴바까지 한 화면에 들어오도록 캔버스를 조금 줄인다 */
+  /* 넓은 화면에서 툴바까지 한 화면에 들어오도록 캔버스를 조금 줄인다 */
   @media (min-width: 900px){
     .stage.brush-on .canvas-wrap,
     .stage.brush-on .modebar,
     .stage.brush-on .brushbar{max-width:calc((100vh - 330px) * .8)}
+    .stage.focus-on .canvas-wrap,
+    .stage.focus-on .modebar,
+    .stage.focus-on .focusbar{max-width:calc((100vh - 400px) * .8)}
   }
   @supports (height: 100svh){
     @media (min-width: 900px){
       .stage.brush-on .canvas-wrap,
       .stage.brush-on .modebar,
       .stage.brush-on .brushbar{max-width:calc((100svh - 330px) * .8)}
+      .stage.focus-on .canvas-wrap,
+      .stage.focus-on .modebar,
+      .stage.focus-on .focusbar{max-width:calc((100svh - 400px) * .8)}
     }
   }
 
@@ -443,6 +478,22 @@
         <button class="bb-btn" id="bbErase" type="button" aria-pressed="false"><span class="ico">🧽</span>지우개</button>
         <button class="bb-btn" id="bbUndo" type="button"><span class="ico">↩️</span>되돌리기</button>
         <button class="bb-btn" id="bbClear" type="button"><span class="ico">🗑️</span>초기화</button>
+      </div>
+    </div>
+
+    <div class="focusbar" id="focusBar" hidden role="group" aria-label="원형 포커스 조절">
+      <div class="bb-top">
+        <div class="fb-orb" aria-hidden="true"><b id="fbDot"></b></div>
+        <div class="bb-track">
+          <div class="bb-lab"><span>포커스 크기</span><b><span id="frQVal">34%</span></b></div>
+          <input type="range" id="frQ" min="8" max="75" step="1" value="34" aria-label="포커스 크기" />
+          <div class="bb-lab" style="margin-top:7px"><span>부드러움</span><b><span id="fsQVal">55%</span></b></div>
+          <input type="range" id="fsQ" min="0" max="100" step="1" value="55" aria-label="포커스 부드러움" />
+        </div>
+      </div>
+      <div class="bb-actions">
+        <button class="bb-btn" id="fbCenter" type="button"><span class="ico">🎯</span>가운데로</button>
+        <button class="bb-btn" id="fbOriginal" type="button"><span class="ico">🎨</span>원본 컬러</button>
       </div>
     </div>
 
@@ -1814,7 +1865,8 @@
       toast('흑백 사진 위를 손가락으로 칠해 보세요');
       revealBrushBar();
     } else if (state.colorMode === 'focus'){
-      toast('사진을 눌러 초점을 옮겨 보세요');
+      toast('사진을 누르거나 아래 슬라이더로 초점 크기를 바꿔 보세요');
+      revealFocusBar();
     }
   });
   bindSeg(logoSeg, 'logo', function(){
@@ -1832,17 +1884,20 @@
     $('focusPanel').hidden = state.colorMode !== 'focus';
     $('brushPanel').hidden = state.colorMode !== 'brush';
     $('brushBar').hidden = !painting;
+    $('focusBar').hidden = state.colorMode !== 'focus';
     $('popPanel').hidden = state.colorMode === 'original';
     var stage = document.querySelector('.stage');
-    if (stage) stage.classList.toggle('brush-on', painting);
+    if (stage){
+      stage.classList.toggle('brush-on', painting);
+      stage.classList.toggle('focus-on', state.colorMode === 'focus');
+    }
     // 색상 모드를 바꾸면 흑백 배경·합성본을 다시 만들어 바로 반영한다
     grayDirty = true;
     compDirty = true;
   }
 
-  /* 브러시 툴바가 화면 아래로 잘렸으면 보이는 곳까지 부드럽게 올린다 */
-  function revealBrushBar(){
-    var bar = $('brushBar');
+  /* 퀵 툴바가 화면 아래로 잘렸으면 보이는 곳까지 부드럽게 올린다 */
+  function revealBar(bar){
     if (!bar || bar.hidden) return;
     requestAnimationFrame(function(){
       var r = bar.getBoundingClientRect();
@@ -1853,6 +1908,8 @@
       }
     });
   }
+  function revealBrushBar(){ revealBar($('brushBar')); }
+  function revealFocusBar(){ revealBar($('focusBar')); }
 
   /* 슬라이더 */
   function bindRange(id, apply, format){
@@ -1890,10 +1947,45 @@
   bindRange('mono', function(v){ state.pop.mono = v; markPopCustom(); grayDirty = true; compDirty = true; }, function(v){ return Math.round(v) + '%'; });
   bindRange('monoB', function(v){ state.pop.monoBright = v; markPopCustom(); grayDirty = true; compDirty = true; }, function(v){ return Math.round(v) + '%'; });
 
-  bindRange('fx', function(v){ state.focus.x = v; }, function(v){ return Math.round(v) + '%'; });
-  bindRange('fy', function(v){ state.focus.y = v; }, function(v){ return Math.round(v) + '%'; });
-  bindRange('fr', function(v){ state.focus.r = v; }, function(v){ return Math.round(v) + '%'; });
-  bindRange('fs', function(v){ state.focus.soft = v; }, function(v){ return Math.round(v) + '%'; });
+  /* 원형 포커스 슬라이더 — 움직이는 그 순간 합성본을 다시 만들어 바로 반영한다
+     04 컬러 팝 패널(#fx #fy #fr #fs)과 캔버스 아래 퀵 바(#frQ #fsQ)를 한 곳에서 묶어 양방향 동기화 */
+  function bindFocusRange(id, key){
+    bindRange(id, function(v){
+      state.focus[key] = v;
+      compDirty = true;
+      syncFocusUI();
+    }, function(v){ return Math.round(v) + '%'; });
+  }
+  function syncFocusUI(){
+    var f = state.focus;
+    $('fx').value = String(Math.round(f.x));
+    $('fy').value = String(Math.round(f.y));
+    $('fr').value = String(Math.round(f.r));
+    $('fs').value = String(Math.round(f.soft));
+    $('frQ').value = String(Math.round(f.r));
+    $('fsQ').value = String(Math.round(f.soft));
+    $('fxVal').textContent = Math.round(f.x) + '%';
+    $('fyVal').textContent = Math.round(f.y) + '%';
+    $('frVal').textContent = Math.round(f.r) + '%';
+    $('fsVal').textContent = Math.round(f.soft) + '%';
+    $('frQVal').textContent = Math.round(f.r) + '%';
+    $('fsQVal').textContent = Math.round(f.soft) + '%';
+    // 퀵 바 미리보기 원: 크기 8~75% → 지름 8~30px, 부드러움 0~100% → 흐림
+    var dot = $('fbDot');
+    if (dot){
+      var d = Math.round(8 + (f.r - 8) / (75 - 8) * 22);
+      dot.style.width = d + 'px';
+      dot.style.height = d + 'px';
+      dot.style.filter = 'blur(' + (f.soft / 100 * 1.8).toFixed(2) + 'px)';
+      dot.style.opacity = String((0.35 + (1 - f.soft / 100) * 0.65).toFixed(2));
+    }
+  }
+  bindFocusRange('fx', 'x');
+  bindFocusRange('fy', 'y');
+  bindFocusRange('fr', 'r');
+  bindFocusRange('fs', 'soft');
+  bindFocusRange('frQ', 'r');
+  bindFocusRange('fsQ', 'soft');
 
   /* 텍스트 필드 */
   var fields = document.querySelectorAll('[data-key]');
@@ -2102,6 +2194,24 @@
   $('bbUndo').addEventListener('click', function(){ undoStroke(); });
   $('clearBrush').addEventListener('click', clearBrushAll);
   $('bbClear').addEventListener('click', clearBrushAll);
+  $('fbCenter').addEventListener('click', function(){
+    state.focus.x = 50; state.focus.y = 45;
+    syncFocusUI();
+    compDirty = true;
+    render();
+    saveSoon();
+    toast('초점을 가운데로 옮겼어요');
+  });
+  $('fbOriginal').addEventListener('click', function(){
+    setMode('pan', true);
+    state.colorMode = 'original';
+    syncSeg(colorSeg, 'colorMode');
+    syncColorPanels();
+    syncMode();
+    render();
+    saveSoon();
+    toast('원본 컬러로 돌아갔어요');
+  });
 
   /* ============================================================
      조작 모드 (✋ 사진 이동 / 🎯 포커스 위치 / 🖌️ 컬러 칠하기)
@@ -2125,6 +2235,7 @@
     render();
     saveSoon();
     if (m === 'paint') revealBrushBar();
+    else if (m === 'focus') revealFocusBar();
     if (!silent){
       if (m === 'pan') toast('사진을 끌어 상하좌우로 움직여 보세요');
       else if (m === 'focus') toast('사진을 눌러 컬러로 살릴 자리를 정하세요');
@@ -2406,10 +2517,7 @@
   function setFocusFromPoint(x, y){
     state.focus.x = Math.max(0, Math.min(100, x / W * 100));
     state.focus.y = Math.max(0, Math.min(100, y / H * 100));
-    $('fx').value = String(Math.round(state.focus.x));
-    $('fy').value = String(Math.round(state.focus.y));
-    $('fxVal').textContent = Math.round(state.focus.x) + '%';
-    $('fyVal').textContent = Math.round(state.focus.y) + '%';
+    syncFocusUI();
     compDirty = true;
     render();
     saveSoon();
@@ -2871,14 +2979,7 @@
     syncColorSwatches();
     $('zoom').value = String(state.zoom);
     $('zoomVal').textContent = (Math.round(state.zoom * 100) / 100) + '×';
-    $('fx').value = String(state.focus.x);
-    $('fy').value = String(state.focus.y);
-    $('fr').value = String(state.focus.r);
-    $('fs').value = String(state.focus.soft);
-    $('fxVal').textContent = Math.round(state.focus.x) + '%';
-    $('fyVal').textContent = Math.round(state.focus.y) + '%';
-    $('frVal').textContent = Math.round(state.focus.r) + '%';
-    $('fsVal').textContent = Math.round(state.focus.soft) + '%';
+    syncFocusUI();
     $('bs').value = String(state.brushSize);
     $('bsVal').textContent = Math.round(state.brushSize);
     $('eraseBtn').setAttribute('aria-pressed', state.erase ? 'true' : 'false');

@@ -2,12 +2,13 @@
 
 이 앱은 정적 파일 하나(`index.html`) + 샘플 이미지 하나입니다. 서버·빌드·로그인이 필요 없습니다.
 
-## 지금 상태 (2026-12-11 20:46) — 배포 완료
+## 지금 상태 (2026-12-11 21:00) — 배포 완료
 
 - 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** 의 `main` 브랜치에 소스가 올라가 있고,
   **GitHub Pages** 가 켜져 있습니다 (`Deploy from a branch` · `main` · `/ (root)` · HTTPS 사용).
 - 정식판: https://gunsik75-crypto.github.io/dojang-magazine-studio/ → **200 OK**
 - 체험판: https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html → **200 OK**
+- 최근 반영(`4090fde`): 사진 **0.4× 축소** · 캔버스 아래 **🔍 사진 크기 퀵 바**(`#panBar`) · 헤더 **❓ 사용법** 모달
 - 이제 `main`에 푸시할 때마다 GitHub이 자동으로 다시 배포합니다. 워크플로 파일·추가 설정은 필요 없습니다.
 
 Pickle의 GitHub 연결(App)에는 Pages 설정 권한이 없어서, Pages를 켜는 마지막 한 단계

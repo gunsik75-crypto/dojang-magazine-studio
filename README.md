@@ -28,6 +28,15 @@
 5. **06 로고**에서 로고 이미지 올리기(네모 로고는 원형 마크)
 6. `PNG 저장` → 1080×1350 파일 저장
 
+## 체험판(DEMO) 배포판
+
+다른 도장 관장님께 테스트·영업용으로 건네는 체험판은 `index.html`이 아니라 `demo.html` 계열로 만듭니다.
+
+- `demo.html` — 체험판 원본(정식판 `index.html`은 그대로 둡니다)
+- `python3 build_demo.py` → `downloads/도장-매거진-스튜디오-데모.html` (샘플 사진까지 인라인된 단일 파일 · 더블클릭으로 바로 열림)
+- 체험 제한: 표지는 `CHALLENGE`·`GROWTH` 2종만 열리고 나머지 4종은 **🔒 정식판** 안내만 띄웁니다. 저장한 PNG에는 `SAMPLE · 도장 매거진 스튜디오 체험판` 워터마크가 합성되고 파일명은 `도장매거진-데모.png`입니다.
+- 그 밖의 기능(도장 정보·로고, 사진 이동/확대, 원형 포커스, 브러시, ✨ AI 인물 컬러, 글씨체·색)은 정식판과 똑같이 체험됩니다.
+
 ## AI 인물 분리는 어떻게 동작하나
 
 - `@mediapipe/tasks-vision` (CDN, jsDelivr) + `selfie_segmenter` 모델(약 250KB, Google Cloud Storage)을 **처음 한 번만** 내려받아 브라우저에서 실행합니다. GPU delegate를 쓰고, 실패하면 CPU로 자동 재시도합니다.
@@ -39,9 +48,11 @@
 ## 파일 구조
 
 ```
-index.html                 앱 전체(HTML/CSS/JS 한 파일, 외부 라이브러리는 CDN)
+index.html                 정식판 앱 전체(HTML/CSS/JS 한 파일, 외부 라이브러리는 CDN)
+demo.html                  체험판 앱(정식판과 같은 구조 + 배지·잠금·워터마크)
 assets/sample-dojang.jpg   기본 샘플 사진(빈 도장 수련장 · 관장님이 직접 교체 가능)
-build.py                   배포용 파일 만들기 — 단일 파일판 + 웹앱 zip을 다시 만든다
+build.py                   정식판 배포용 파일 만들기 — 단일 파일판 + 웹앱 zip
+build_demo.py              체험판 단일 파일판 만들기 — downloads/도장-매거진-스튜디오-데모.html
 ```
 
 ## 폰트

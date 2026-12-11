@@ -2,48 +2,53 @@
 
 이 앱은 정적 파일 하나(`index.html`) + 샘플 이미지 하나입니다. 서버·빌드·로그인이 필요 없습니다.
 
-## 지금 상태 (2026-12-11)
+## 지금 상태 (2026-12-11 20:45)
 
-`@gunsik75-crypto` GitHub 연결로는 **저장소를 만들 수도, 푸시할 수도 없습니다.**
+- 소스는 GitHub 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** 의 `main` 브랜치에 올라가 있습니다.
+  (`index.html`, `demo.html`, `assets/sample-dojang.jpg`, `README.md`, `DEPLOY.md` 등)
+- 남은 것은 **GitHub Pages 켜기 한 단계**입니다. Pickle의 GitHub 연결(App)에는 Pages 설정 권한이
+  없어서 API로는 켤 수 없습니다(`403 Resource not accessible by integration`).
+  같은 이유로 `.github/workflows/` 파일도 푸시할 수 없습니다(`workflows` 권한 없음).
 
+### 한 번만 해 주세요 (1분)
+
+1. https://github.com/gunsik75-crypto/dojang-magazine-studio/settings/pages 열기
+2. **Source** → `Deploy from a branch`
+3. **Branch** → `main`, 폴더 `/ (root)` → **Save**
+4. 1~2분 뒤 아래 주소가 열립니다 (처음 잠깐은 404일 수 있습니다)
+
+- 정식판 주소: https://gunsik75-crypto.github.io/dojang-magazine-studio/
+- 체험판 주소: https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html
+
+한 번 켜 두면 이후 `main`에 푸시할 때마다 자동으로 다시 배포됩니다. 워크플로 파일도, 추가 설정도 필요 없습니다.
+
+## 확인 명령
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/
+curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html
 ```
-gh repo create dojang-magazine-studio --public
-→ GraphQL: Resource not accessible by integration (createRepository)
-gh repo list → []   (연결된 저장소 0개)
-gh gist create → 403 GitHub request address is not permitted for credential use
-```
 
-원인은 Pickle의 GitHub App 설치에 **저장소 생성(Administration) 권한과 저장소 접근이 부여되지 않은 것**입니다. 대신 아래 세 방법 중 하나면 바로 배포됩니다.
+`200` 이면 정상입니다.
 
-## A. 저장소만 만들어 주면, 푸시·Pages 설정은 자동
-
-1. https://github.com/new 에서
-   - Repository name: `dojang-magazine-studio`
-   - Public
-   - Add a README file: 체크하지 않음
-   - Create repository
-2. 리니에게 "저장소 만들었어"라고 알려 주면 아래를 실행합니다(직접 실행해도 됩니다).
+## 푸시하는 방법 (다음에 고쳤을 때)
 
 ```bash
 cd projects/dojang-magazine-studio
-git remote add origin https://github.com/gunsik75-crypto/dojang-magazine-studio.git   # 이미 원격이 있으면 생략
-git push -u origin main
-
-# GitHub Pages 켜기 (main 브랜치 루트)
-gh api -X POST repos/gunsik75-crypto/dojang-magazine-studio/pages \
-  -f "source[branch]=main" -f "source[path]=/"
-
-# 1~2분 뒤 확인
-curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/
+git add -A
+git commit -m "표지 템플릿 수정"
+git push
 ```
 
-배포 주소: `https://gunsik75-crypto.github.io/dojang-magazine-studio/`
+`origin`은 이미 `https://github.com/gunsik75-crypto/dojang-magazine-studio.git` 로 연결되어 있습니다.
 
-## B. Pickle GitHub 연결 권한을 넓히는 경우
+## Pickle GitHub 연결 권한을 넓히는 경우
 
-앱의 GitHub 연결 화면 → **Manage repositories** 에서 `dojang-magazine-studio`(또는 All repositories)를 선택하고, 권한에 **Contents: Read and write**, **Administration: Read and write**(저장소 생성·Pages 설정)를 허용합니다. 그 뒤 위 A의 명령을 그대로 실행합니다.
+앱의 GitHub 연결 화면 → **Manage repositories** 에서 `dojang-magazine-studio`(또는 All repositories)를 선택하고
+**Contents: Read and write**, **Pages: Read and write**(Pages 설정), **Workflows: Read and write**(Actions 배포를 쓸 경우)를
+허용하면, 위 Pages 켜기와 워크플로 푸시도 자동으로 할 수 있습니다. 지금은 이 권한이 없어서 직접 한 번 눌러 주셔야 합니다.
 
-## C. GitHub 없이 바로 배포
+## GitHub 없이 바로 배포하는 대안
 
 - **Netlify Drop** — https://app.netlify.com/drop 에 `projects/dojang-magazine-studio` 폴더를 끌어다 놓으면 URL이 나옵니다(로그인 필요, 무료).
 - **Vercel / Cloudflare Pages** — 같은 방식으로 폴더 업로드.

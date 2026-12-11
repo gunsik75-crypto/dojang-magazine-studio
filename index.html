@@ -1084,10 +1084,17 @@
       ctx.save();
       ctx.beginPath(); ctx.arc(c, cy, R * 0.93, 0, Math.PI * 2); ctx.clip();
       var img = LOGO.round;
-      var side = Math.min(img.naturalWidth, img.naturalHeight);
-      var s = (R * 1.86) / side;
-      ctx.drawImage(img, c - img.naturalWidth * s / 2, cy - img.naturalHeight * s / 2,
-                    img.naturalWidth * s, img.naturalHeight * s);
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var aspect = iw / Math.max(1, ih);
+      var s;
+      if (aspect > 1.6){
+        /* 가로로 긴 로고는 잘리지 않게 원 안에 통째로 */
+        var fit = R * 1.34;
+        s = Math.min(fit / iw, fit / ih);
+      } else {
+        s = (R * 1.86) / Math.min(iw, ih);
+      }
+      ctx.drawImage(img, c - iw * s / 2, cy - ih * s / 2, iw * s, ih * s);
       ctx.restore();
       ctx.beginPath(); ctx.arc(c, cy, R, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.stroke();

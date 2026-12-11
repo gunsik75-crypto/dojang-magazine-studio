@@ -2,25 +2,17 @@
 
 이 앱은 정적 파일 하나(`index.html`) + 샘플 이미지 하나입니다. 서버·빌드·로그인이 필요 없습니다.
 
-## 지금 상태 (2026-12-11 20:45)
+## 지금 상태 (2026-12-11 20:46) — 배포 완료
 
-- 소스는 GitHub 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** 의 `main` 브랜치에 올라가 있습니다.
-  (`index.html`, `demo.html`, `assets/sample-dojang.jpg`, `README.md`, `DEPLOY.md` 등)
-- 남은 것은 **GitHub Pages 켜기 한 단계**입니다. Pickle의 GitHub 연결(App)에는 Pages 설정 권한이
-  없어서 API로는 켤 수 없습니다(`403 Resource not accessible by integration`).
-  같은 이유로 `.github/workflows/` 파일도 푸시할 수 없습니다(`workflows` 권한 없음).
+- 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** 의 `main` 브랜치에 소스가 올라가 있고,
+  **GitHub Pages** 가 켜져 있습니다 (`Deploy from a branch` · `main` · `/ (root)` · HTTPS 사용).
+- 정식판: https://gunsik75-crypto.github.io/dojang-magazine-studio/ → **200 OK**
+- 체험판: https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html → **200 OK**
+- 이제 `main`에 푸시할 때마다 GitHub이 자동으로 다시 배포합니다. 워크플로 파일·추가 설정은 필요 없습니다.
 
-### 한 번만 해 주세요 (1분)
-
-1. https://github.com/gunsik75-crypto/dojang-magazine-studio/settings/pages 열기
-2. **Source** → `Deploy from a branch`
-3. **Branch** → `main`, 폴더 `/ (root)` → **Save**
-4. 1~2분 뒤 아래 주소가 열립니다 (처음 잠깐은 404일 수 있습니다)
-
-- 정식판 주소: https://gunsik75-crypto.github.io/dojang-magazine-studio/
-- 체험판 주소: https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html
-
-한 번 켜 두면 이후 `main`에 푸시할 때마다 자동으로 다시 배포됩니다. 워크플로 파일도, 추가 설정도 필요 없습니다.
+Pickle의 GitHub 연결(App)에는 Pages 설정 권한이 없어서, Pages를 켜는 마지막 한 단계
+(`Settings → Pages → Source: Deploy from a branch → main → / (root) → Save`)만 관장님이 직접 하셨습니다.
+Pages 설정을 다시 바꿀 일이 생기면 같은 화면에서 직접 하시면 됩니다.
 
 ## 확인 명령
 

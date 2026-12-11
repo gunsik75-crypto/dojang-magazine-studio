@@ -81,6 +81,69 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
 
+  /* ---------- 사용법(❓) 버튼 · 안내 모달 ---------- */
+  .help-btn{
+    margin-left:auto;flex:none;appearance:none;cursor:pointer;font:inherit;
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1;
+    color:var(--ink);background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:8px 12px;
+    box-shadow:0 6px 14px -12px rgba(14,22,36,.9);
+    transition:border-color .15s,background .15s,transform .12s;
+  }
+  .help-btn:hover{border-color:var(--gold-soft);background:var(--gold-wash)}
+  .help-btn:active{transform:translateY(1px)}
+  .help-btn span{font-size:12.5px;line-height:1}
+  @media (max-width:560px){ .help-btn{font-size:10.5px;padding:7px 10px;gap:4px} }
+
+  .help-modal{
+    position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    padding:18px;
+  }
+  .help-modal[hidden]{display:none}
+  .help-backdrop{position:absolute;inset:0;background:rgba(6,10,17,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .help-card{
+    position:relative;width:100%;max-width:432px;max-height:calc(100vh - 36px);overflow:auto;
+    background:var(--card);border:1px solid var(--gold-soft);border-radius:18px;
+    padding:20px 18px 16px;
+    box-shadow:0 40px 80px -40px rgba(6,10,17,.9),inset 0 1px 0 rgba(255,255,255,.4);
+    animation:helpIn .18s ease-out;
+  }
+  @keyframes helpIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){ .help-card{animation:none} }
+  .help-x{
+    position:absolute;top:11px;right:11px;width:30px;height:30px;border-radius:50%;
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+    font:inherit;font-size:12.5px;line-height:1;cursor:pointer;
+  }
+  .help-x:hover{border-color:var(--gold-soft);color:var(--ink)}
+  .help-kicker{margin:0 0 5px;font-size:9.5px;letter-spacing:.2em;color:var(--gold);font-weight:800}
+  .help-card h2{
+    margin:0 0 3px;padding-right:34px;
+    font-family:Hahmlet,"Nanum Myeongjo",serif;font-size:19px;font-weight:800;letter-spacing:-.01em;
+  }
+  .help-sub{margin:0 0 13px;font-size:11.5px;line-height:1.5;color:var(--ink-soft)}
+  .help-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .help-steps li{
+    display:flex;gap:10px;align-items:flex-start;
+    background:var(--field-bg);border:1px solid var(--line);border-radius:12px;padding:10px 11px;
+  }
+  .help-steps li>b{
+    flex:none;width:20px;height:20px;border-radius:50%;background:var(--gold-wash);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;margin-top:1px;
+  }
+  .help-steps h3{margin:0 0 2px;font-size:12px;font-weight:800;letter-spacing:-.01em}
+  .help-steps p{margin:0;font-size:11px;line-height:1.6;color:var(--ink-soft)}
+  .help-steps p b{color:var(--ink);font-weight:700}
+  .help-note{
+    margin:12px 0 0;font-size:10.5px;line-height:1.6;color:var(--ink-soft);
+    border-left:2px solid var(--gold-soft);padding-left:9px;
+  }
+  .help-note b{color:var(--ink);font-weight:700}
+  .help-act{margin-top:14px}
+  .help-act .btn{width:100%}
+  html.help-open{overflow:hidden}
+
   /* ---------- layout ---------- */
   .app{max-width:1340px;margin:0 auto;padding:10px 16px 0;display:block}
   .stage{min-width:0}
@@ -170,6 +233,33 @@
   .bb-btn .ico{font-size:13px;line-height:1}
   .bb-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
   .bb-btn:active{transform:translateY(1px)}
+
+  /* 퀵 사진 툴바 (✋ 사진 이동 모드, 캔버스 바로 아래) */
+  .panbar{
+    width:100%;max-width:calc(58vh * .8);margin:8px auto 0;
+    background:var(--card);border:1px solid var(--gold-soft);border-radius:13px;
+    padding:9px 10px 10px;
+    box-shadow:0 16px 30px -24px rgba(14,22,36,.85),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  @supports (height: 100svh){ .panbar{max-width:calc(58svh * .8);} }
+  @media (min-width: 900px){
+    .panbar{max-width:calc((100vh - 178px) * .8);margin-top:10px}
+  }
+  @supports (height: 100svh){
+    @media (min-width: 900px){ .panbar{max-width:calc((100svh - 178px) * .8)} }
+  }
+  .panbar[hidden]{display:none}
+  .pb-orb{
+    flex:none;width:38px;height:38px;border-radius:50%;
+    background:var(--gold-wash);border:1px dashed var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;
+  }
+  .panbar input[type="range"]{height:28px}
+  .panbar input[type="range"]::-webkit-slider-thumb{width:23px;height:23px;margin-top:-10px;border-width:2.5px}
+  .panbar input[type="range"]::-moz-range-thumb{width:19px;height:19px;border-width:2.5px}
+  .panbar .bb-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:7px}
+  .pb-hint{font-size:10px;line-height:1.45;color:var(--ink-soft);margin:6px 2px 0;letter-spacing:-.01em}
+  .pb-hint b{color:var(--gold);font-weight:800}
 
   /* 퀵 포커스 툴바 (원형 포커스 모드, 캔버스 바로 아래) */
   .focusbar{
@@ -385,6 +475,9 @@
     .stage.focus-on .canvas-wrap,
     .stage.focus-on .modebar,
     .stage.focus-on .focusbar{max-width:calc((100vh - 400px) * .8)}
+    .stage.pan-on .canvas-wrap,
+    .stage.pan-on .modebar,
+    .stage.pan-on .panbar{max-width:calc((100vh - 350px) * .8)}
   }
   @supports (height: 100svh){
     @media (min-width: 900px){
@@ -394,6 +487,9 @@
       .stage.focus-on .canvas-wrap,
       .stage.focus-on .modebar,
       .stage.focus-on .focusbar{max-width:calc((100svh - 400px) * .8)}
+      .stage.pan-on .canvas-wrap,
+      .stage.pan-on .modebar,
+      .stage.pan-on .panbar{max-width:calc((100svh - 350px) * .8)}
     }
   }
 
@@ -437,7 +533,7 @@
 
   /* ---------- 체험판(DEMO) ---------- */
   .demo-badge{
-    margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;
+    margin-left:6px;flex:none;display:inline-flex;align-items:center;gap:6px;
     font-size:10.5px;font-weight:800;letter-spacing:.05em;line-height:1;
     color:#fff8e6;background:linear-gradient(135deg,#b28a35,#8a6823);
     border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 11px;
@@ -485,6 +581,7 @@
     <h1><em>도장</em> 매거진 스튜디오</h1>
     <p>taekwondo dojang · magazine cover studio</p>
   </div>
+  <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog" aria-controls="helpModal"><span aria-hidden="true">❓</span>사용법</button>
   <span class="demo-badge" title="무료 체험판입니다"><i aria-hidden="true"></i>DEMO · 무료 체험판</span>
 </header>
 
@@ -506,6 +603,21 @@
       <button type="button" data-mode="pan" aria-pressed="true"><span class="ico">✋</span>사진 이동</button>
       <button type="button" data-mode="focus" aria-pressed="false"><span class="ico">🎯</span>포커스 위치</button>
       <button type="button" data-mode="paint" aria-pressed="false"><span class="ico">🖌️</span>컬러 칠하기</button>
+    </div>
+
+    <div class="panbar" id="panBar" hidden role="group" aria-label="사진 크기·위치">
+      <div class="bb-top">
+        <div class="pb-orb" aria-hidden="true">🔍</div>
+        <div class="bb-track">
+          <div class="bb-lab"><span>사진 크기</span><b><span id="zoomQVal">1.0×</span></b></div>
+          <input type="range" id="zoomQ" min="0.4" max="3" step="0.02" value="1" aria-label="사진 크기 (축소·확대)" />
+        </div>
+      </div>
+      <div class="bb-actions">
+        <button class="bb-btn" id="pbFit" type="button"><span class="ico">🔎</span>1× 맞춤</button>
+        <button class="bb-btn" id="pbReset" type="button"><span class="ico">🎯</span>위치 초기화</button>
+      </div>
+      <p class="pb-hint"><b>0.4×</b>까지 줄일 수 있어요 · 사진 둘레는 딥네이비로 채워집니다</p>
     </div>
 
     <div class="brushbar" id="brushBar" hidden role="group" aria-label="브러시 도구">
@@ -587,8 +699,8 @@
         <button class="btn small ghost" id="resetView" type="button">위치 초기화</button>
       </div>
       <div class="slider">
-        <div class="lab"><span>확대</span><span id="zoomVal">1.0×</span></div>
-        <input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="사진 확대" />
+        <div class="lab"><span>사진 크기 · 축소/확대</span><span id="zoomVal">1.0×</span></div>
+        <input type="range" id="zoom" min="0.4" max="3" step="0.02" value="1" aria-label="사진 크기 (축소·확대)" />
       </div>
       <div class="slider">
         <div class="lab"><span>가로 위치 (X)</span><span id="panXVal">0%</span></div>
@@ -598,7 +710,7 @@
         <div class="lab"><span>세로 위치 (Y)</span><span id="panYVal">0%</span></div>
         <input type="range" id="panY" min="-100" max="100" step="1" value="0" aria-label="사진 세로 위치" />
       </div>
-      <p class="notice">캔버스 아래 <b>✋ 사진 이동</b> 모드에서 사진을 끌면 상하좌우로 움직여요. 1.0×에서도 조금씩 움직일 여유가 있고, 슬라이더로 정밀하게 맞출 수도 있어요.</p>
+      <p class="notice">캔버스 아래 <b>✋ 사진 이동</b> 모드에서 사진을 끌면 상하좌우로 움직여요. 사진 크기는 <b>0.4×</b>까지 줄일 수 있고, 줄인 만큼 사진 둘레는 딥네이비로 채워져 제목·문구가 살 공간이 생깁니다. 크기·위치는 캔버스 아래 <b>🔍 퀵 바</b>에서도 바로 맞출 수 있어요.</p>
       <p class="notice">올린 사진은 <b>내 브라우저 안에서만</b> 처리되고 어느 서버로도 전송되지 않아요. 도장 아이들 사진도 안심하고 쓰세요.</p>
     </div>
 
@@ -757,6 +869,24 @@
 <div class="mobilebar">
   <button class="btn" id="pickBtn3" type="button">사진</button>
   <button class="btn primary save" id="saveBtn2" type="button">PNG 저장</button>
+</div>
+
+<div class="help-modal" id="helpModal" hidden>
+  <div class="help-backdrop" data-close="1"></div>
+  <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button class="help-x" id="helpClose" type="button" aria-label="사용법 닫기">✕</button>
+    <p class="help-kicker">QUICK GUIDE · 4 STEPS</p>
+    <h2 id="helpTitle">이 순서대로면 3분</h2>
+    <p class="help-sub">위에서부터 그대로 따라 하면 표지 한 장이 완성됩니다. 올린 사진은 브라우저 안에서만 처리돼요.</p>
+    <ol class="help-steps">
+      <li><b>1</b><div><h3>도장 이름·로고 넣기</h3><p><b>01 내 도장</b>에 도장명을 넣고 <b>표지에 넣기</b>를 누르세요. 로고 파일도 바로 올릴 수 있어요.</p></div></li>
+      <li><b>2</b><div><h3>사진 올리고 맞추기</h3><p><b>사진 올리기</b>로 아이 사진을 고른 뒤, <b>✋ 사진 이동</b>에서 끌어서 위치를 잡고 크기를 <b>0.4×~3×</b>로 맞춰요.</p></div></li>
+      <li><b>3</b><div><h3>주인공 컬러 살리기</h3><p><b>✨ AI 자동 인물 컬러</b>를 한 번 누르면 자동으로 끝. <b>🎯 원형 포커스</b>·<b>🖌️ 브러시</b>로 직접 다듬어도 좋아요.</p></div></li>
+      <li><b>4</b><div><h3>글씨 고르고 저장</h3><p>표지·문구·글씨체를 고르고 <b>PNG 저장</b>을 누르면 <b>1080×1350</b> 고화질 표지가 완성돼요.</p></div></li>
+    </ol>
+    <p class="help-note"><b>체험판 안내</b> — 표지는 CHALLENGE · GROWTH <b>2종만</b> 열려 있고, 저장한 PNG에는 <b>SAMPLE 워터마크</b>가 들어갑니다. 정식판에서는 6종 모두, 워터마크 없이 저장할 수 있어요.</p>
+    <div class="help-act"><button class="btn primary" id="helpOk" type="button">알겠어요</button></div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1683,8 +1813,9 @@
     if (!PHOTO.img || !PHOTO.img.naturalWidth) return lim;
     var iw = PHOTO.img.naturalWidth, ih = PHOTO.img.naturalHeight;
     var s = photoScale();
-    lim.mx = Math.max(0, (iw * s - W) / 2);
-    lim.my = Math.max(0, (ih * s - H) / 2);
+    // 캔버스보다 크면 잘라 볼 여유만큼, 작으면(0.4~1× 축소) 여백 안에서 움직일 수 있게
+    lim.mx = Math.abs(iw * s - W) / 2;
+    lim.my = Math.abs(ih * s - H) / 2;
     return lim;
   }
 
@@ -1732,10 +1863,18 @@
     grayCtx.putImageData(data, 0, 0);
   }
 
+  /* 사진을 1×보다 줄였을 때 남는 여백 — 딥 네이비로 채워 저장한 PNG까지 같은 톤으로 나온다 */
+  var BACKDROP = '#0c1322';
+  function fillBackdrop(ctx){
+    ctx.fillStyle = BACKDROP;
+    ctx.fillRect(0, 0, W, H);
+  }
+
   function buildComposed(){
     compCtx.setTransform(1, 0, 0, 1, 0, 0);
     compCtx.clearRect(0, 0, W, H);
     if (!PHOTO.img || !PHOTO.img.naturalWidth){ hasComp = false; return; }
+    fillBackdrop(compCtx);
 
     if (state.colorMode === 'original'){
       compCtx.drawImage(photoCv, 0, 0);
@@ -1955,12 +2094,15 @@
     $('focusPanel').hidden = state.colorMode !== 'focus';
     $('brushPanel').hidden = state.colorMode !== 'brush';
     $('brushBar').hidden = !painting;
-    $('focusBar').hidden = state.colorMode !== 'focus';
+    // 퀵 바는 지금 조작 모드 하나만 — 포커스 바는 🎯 포커스 위치일 때만
+    $('focusBar').hidden = !(state.colorMode === 'focus' && state.mode === 'focus');
+    $('panBar').hidden = state.mode !== 'pan';
     $('popPanel').hidden = state.colorMode === 'original';
     var stage = document.querySelector('.stage');
     if (stage){
       stage.classList.toggle('brush-on', painting);
-      stage.classList.toggle('focus-on', state.colorMode === 'focus');
+      stage.classList.toggle('focus-on', state.colorMode === 'focus' && state.mode === 'focus');
+      stage.classList.toggle('pan-on', state.mode === 'pan');
     }
     // 색상 모드를 바꾸면 흑백 배경·합성본을 다시 만들어 바로 반영한다
     grayDirty = true;
@@ -1994,12 +2136,53 @@
     });
   }
 
-  bindRange('zoom', function(v){
+  /* 사진 크기: 0.4× 축소 ~ 3.0× 확대
+     ─ 03 사진 패널(#zoom)과 ✋ 사진 이동 퀵 바(#zoomQ)를 한 곳에서 묶어 양방향 동기화 */
+  var ZOOM_MIN = 0.4, ZOOM_MAX = 3;
+
+  function zoomClamp(v){
+    v = parseFloat(v);
+    if (!isFinite(v)) v = 1;
+    v = Math.round(v * 50) / 50;          // step 0.02
+    return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v));
+  }
+  function zoomText(v){
+    var r = Math.round(v * 100) / 100;
+    return (Math.abs(r - Math.round(r)) < 0.001 ? r.toFixed(1) : String(r)) + '×';
+  }
+  function syncZoomUI(){
+    var v = zoomClamp(state.zoom);
     state.zoom = v;
+    var s = String(v);
+    $('zoom').value = s;
+    $('zoomQ').value = s;
+    $('zoomVal').textContent = zoomText(v);
+    $('zoomQVal').textContent = zoomText(v);
+  }
+  function setZoom(v, silent){
+    state.zoom = zoomClamp(v);
     clampPan();
+    syncZoomUI();
     syncPanSliders();
     photoDirty = true;
-  }, function(v){ return v.toFixed(2).replace(/0$/, '') + '×'; });
+    render();
+    if (!silent) saveSoon();
+  }
+
+  $('zoom').addEventListener('input', function(){ setZoom(this.value); });
+  $('zoomQ').addEventListener('input', function(){ setZoom(this.value); });
+  $('pbFit').addEventListener('click', function(){
+    setZoom(1, true);
+    saveSoon();
+    toast('사진을 1× 크기로 맞췄어요');
+  });
+  $('pbReset').addEventListener('click', function(){
+    state.panX = 0; state.panY = 0;
+    syncPanSliders();
+    photoDirty = true;
+    render(); saveSoon();
+    toast('사진을 가운데로 옮겼어요');
+  });
 
   bindRange('panX', function(v){
     var lim = panLimits();
@@ -2118,8 +2301,7 @@
       state.zoom = 1;
       state.panX = 0;
       state.panY = 0;
-      var z = $('zoom'); if (z) z.value = '1';
-      var zv = $('zoomVal'); if (zv) zv.textContent = '1×';
+      syncZoomUI();
       clearStrokes(true);
       AI.maskImg = null;
       updateAiClear();
@@ -2151,7 +2333,7 @@
 
   $('resetView').addEventListener('click', function(){
     state.zoom = 1; state.panX = 0; state.panY = 0;
-    $('zoom').value = '1'; $('zoomVal').textContent = '1×';
+    syncZoomUI();
     syncPanSliders();
     photoDirty = true;
     render(); saveSoon();
@@ -2307,6 +2489,7 @@
     saveSoon();
     if (m === 'paint') revealBrushBar();
     else if (m === 'focus') revealFocusBar();
+    else if (!silent) revealBar($('panBar'));
     if (!silent){
       if (m === 'pan') toast('사진을 끌어 상하좌우로 움직여 보세요');
       else if (m === 'focus') toast('사진을 눌러 컬러로 살릴 자리를 정하세요');
@@ -3125,6 +3308,33 @@
     }).catch(function(){});
   }
 
+  /* ---------- 사용법(❓) 모달 ---------- */
+  (function(){
+    var modal = $('helpModal'), btn = $('helpBtn'), x = $('helpClose'), ok = $('helpOk');
+    var lastFocus = null;
+    function openHelp(){
+      lastFocus = document.activeElement;
+      modal.hidden = false;
+      document.documentElement.classList.add('help-open');
+      if (x) x.focus();
+    }
+    function closeHelp(){
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      document.documentElement.classList.remove('help-open');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    btn.addEventListener('click', openHelp);
+    if (x) x.addEventListener('click', closeHelp);
+    if (ok) ok.addEventListener('click', closeHelp);
+    modal.addEventListener('click', function(e){
+      if (e.target && e.target.getAttribute('data-close') === '1') closeHelp();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' || e.key === 'Esc') closeHelp();
+    });
+  })();
+
   /* ============================================================
      시작
      ============================================================ */
@@ -3142,8 +3352,7 @@
     syncPopUI();
     syncFontChips();
     syncColorSwatches();
-    $('zoom').value = String(state.zoom);
-    $('zoomVal').textContent = (Math.round(state.zoom * 100) / 100) + '×';
+    syncZoomUI();
     syncFocusUI();
     $('bs').value = String(state.brushSize);
     $('bsVal').textContent = Math.round(state.brushSize);

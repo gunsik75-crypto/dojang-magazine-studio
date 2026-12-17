@@ -4239,6 +4239,7 @@
       var obj = JSON.parse(raw);
       if (!obj || typeof obj !== 'object') return;
       var modeLoaded = false;
+      var scopeLoaded = false;
       for (var k in obj){
         if (k === 'focus' && obj.focus && typeof obj.focus === 'object'){
           state.focus = {
@@ -4285,6 +4286,7 @@
           if (typeof obj.titleColor === 'string' && obj.titleColor) state.titleColor = obj.titleColor;
         } else if (k === 'colorScope'){
           state.colorScope = (obj.colorScope === 'title') ? 'title' : 'all';
+          scopeLoaded = true;
         } else if (k === 'titleScale'){
           state.titleScale = Math.max(0.6, Math.min(1.6, num(obj.titleScale, 1)));
         } else if (k === 'mode'){
@@ -4296,6 +4298,10 @@
         } else if (typeof state[k] === 'string' || typeof state[k] === 'boolean'){
           if (typeof obj[k] === typeof state[k]) state[k] = obj[k];
         }
+      }
+      /* 예전 저장값에는 colorScope가 없다 — 그때는 제목만 색이 바뀌었으므로 그 모습을 지킨다 */
+      if (!scopeLoaded){
+        state.colorScope = (state.titleColor && state.titleColor !== 'template') ? 'title' : 'all';
       }
       // 예전 저장값에는 mode가 없다: 색상 모드에 맞춰 조작 모드를 정한다
       if (!modeLoaded){

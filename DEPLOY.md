@@ -29,6 +29,15 @@
 - **빌드**: 정식판 원본을 고친 뒤 `python3 tools/sync_trial.py` → `python3 build_trial.py` → `python3 build.py`.
 - **AI 인물 전체 수정(2026-12-17)**: 관장님 제보 "인물전체를 누르니까 AI를 쓸 수 없다고 하네" → 16MB 모델 단일 의존·6초 타임아웃을 위 구성(250KB 모델 우선 + 대체 모델, 20초 타임아웃, GPU→CPU, 리사이즈 입력)으로 바꿈.
 
+### 2026-12-17 두 번째 수정 — AI 라이브러리 다중 CDN · 제목 크기 · 글씨 색 범위
+
+- **AI 라이브러리 CDN 폴백**: 관장님 스크린샷의 `원인: Failed to fetch dynamically imported module: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs` 대응.
+  `AI_VISION_BASES` = `cdn.jsdelivr.net` → `unpkg.com` → `fastly.jsdelivr.net`. 각 주소에서 `vision_bundle.mjs` import(막히면 `fetch→Blob→import`) + `/wasm/vision_wasm_internal.js` 응답 확인 + `FilesetResolver.forVisionTasks(base + '/wasm')` 까지 통과한 주소를 `AI.visionBase` 에 기억해 세그먼터 생성에 그대로 사용. 세 곳 모두 실패하면 상태 문구에 `원인:` 과 함께 세 주소의 실패 이유가 나옵니다.
+  모델 파일도 여러 주소 시도: `selfie_multiclass_256x256` 은 구글 저장소 → HuggingFace `litert-community/MediaPipe-Selfie-Segmentation`(같은 파일임을 앞 1MB 해시로 확인). `magic_touch` 는 HuggingFace `.task` 가 int8 묶음이라 MediaPipe 0.10.14 에서 `INVALID_ARGUMENT: The model is not a valid Flatbuffer` 로 실패해 **넣지 않았습니다**(검증된 주소만 사용).
+- **제목 글씨 크기**: `06 문구` → `제목 글씨 크기` 슬라이더(60~160%). `autoSize()` 가 100% 기준 크기를 먼저 재고 배율만큼 다시 맞추며, 커질 때는 제목 위쪽 기준을 고정하고 아래로 자라게 해 헤더를 덮지 않습니다. 6종 템플릿 전부 확인.
+- **글씨 색 범위**: `06 문구` → `색을 바꿀 글씨` 칩 `전체 글씨` / `제목만`. `전체 글씨`면 인용구·부제·본문·헤더·하단 문구·저작권까지 같은 색으로 바뀌고(밝은 글씨엔 어두운 후광 자동), `제목만`이면 예전처럼 제목만 바뀝니다.
+- **검증(Playwright)**: `downloads/매거진-스튜디오-업그레이드-검증/` — `ai-cdn-fallback.png`(jsdelivr 완전 차단 → unpkg 로 👥 인물 전체 + ✨ 인물 콕 2명), `ai-cdn-fallback-fastly.png`(jsdelivr·unpkg 차단 → fastly), `ai-cdn-allblocked.png`(세 곳 모두 차단 시 원인 표시), `ai-model-hf-fallback.png`(구글 저장소 차단 → HuggingFace multiclass), `text-title-size-100.png` / `text-title-size-160.png` / `text-courage-size-160.png`, `text-color-all.png` / `text-color-title-only.png`.
+
 ### 4일 체험판
 
 - 파일: `trial.html` + `trial-config.js` (+ 단일 파일판용 `build_trial.py`)

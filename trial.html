@@ -813,9 +813,9 @@
       </div>
       <div class="bb-track" style="margin-top:6px">
         <div class="bb-lab"><span>좌우</span><b><span id="textXVal">0</span></b></div>
-        <input type="range" id="textX" min="-500" max="500" step="1" value="0" aria-label="글자 좌우 위치" />
+        <input type="range" id="textX" min="-900" max="900" step="1" value="0" aria-label="글자 좌우 위치" />
         <div class="bb-lab"><span>위아래</span><b><span id="textYVal">0</span></b></div>
-        <input type="range" id="textY" min="-500" max="500" step="1" value="0" aria-label="글자 위아래 위치" />
+        <input type="range" id="textY" min="-1000" max="1000" step="1" value="0" aria-label="글자 위아래 위치" />
       </div>
       <div class="bb-actions" style="grid-template-columns:1fr">
         <button class="bb-btn" id="textReset" type="button"><span class="ico">🎯</span>글자 위치 초기화</button>
@@ -3177,12 +3177,17 @@
   /* ============================================================
      글자 블록 이동 (제목 · 인용구)
      ============================================================ */
-  var TEXT_MIN = -500, TEXT_MAX = 500;
+  /* 이동 범위 — 1080×1350 캔버스 어디로든 옮길 수 있게 넓게 잡는다.
+     글자 블록은 템플릿마다 시작 자리가 달라서(제목 왼쪽 62~72 · 오른쪽 정렬 1008 · 가운데 540,
+     제목 높이 296~520 · 인용구 380~1156), 좌우 ±900 · 위아래 ±1000 이면
+     블록을 캔버스 왼쪽·오른쪽·위·아래 끝까지 자유롭게 옮길 수 있다. */
+  var TEXT_X_MIN = -900, TEXT_X_MAX = 900;
+  var TEXT_Y_MIN = -1000, TEXT_Y_MAX = 1000;
 
-  function textClamp(v){
+  function textClamp(v, min, max){
     v = parseFloat(v);
     if (!isFinite(v)) v = 0;
-    return Math.max(TEXT_MIN, Math.min(TEXT_MAX, Math.round(v)));
+    return Math.max(min, Math.min(max, Math.round(v)));
   }
   function textCurrent(){
     var t = state.text;
@@ -3202,7 +3207,7 @@
   }
   function setTextOffset(x, y, silent){
     var t = state.text;
-    x = textClamp(x); y = textClamp(y);
+    x = textClamp(x, TEXT_X_MIN, TEXT_X_MAX); y = textClamp(y, TEXT_Y_MIN, TEXT_Y_MAX);
     if (t.target === 'quote'){ t.qx = x; t.qy = y; }
     else { t.tx = x; t.ty = y; }
     syncTextUI();

@@ -37,6 +37,7 @@
 - **제목 글씨 크기**: `06 문구` → `제목 글씨 크기` 슬라이더(60~160%). `autoSize()` 가 100% 기준 크기를 먼저 재고 배율만큼 다시 맞추며, 커질 때는 제목 위쪽 기준을 고정하고 아래로 자라게 해 헤더를 덮지 않습니다. 6종 템플릿 전부 확인.
 - **글씨 색 범위**: `06 문구` → `색을 바꿀 글씨` 칩 `전체 글씨` / `제목만`. `전체 글씨`면 인용구·부제·본문·헤더·하단 문구·저작권까지 같은 색으로 바뀌고(밝은 글씨엔 어두운 후광 자동), `제목만`이면 예전처럼 제목만 바뀝니다.
 - **검증(Playwright)**: `downloads/매거진-스튜디오-업그레이드-검증/` — `ai-cdn-fallback.png`(jsdelivr 완전 차단 → unpkg 로 👥 인물 전체 + ✨ 인물 콕 2명), `ai-cdn-fallback-fastly.png`(jsdelivr·unpkg 차단 → fastly), `ai-cdn-allblocked.png`(세 곳 모두 차단 시 원인 표시), `ai-model-hf-fallback.png`(구글 저장소 차단 → HuggingFace multiclass), `text-title-size-100.png` / `text-title-size-160.png` / `text-courage-size-160.png`, `text-color-all.png` / `text-color-title-only.png`.
+- **라이브 확인(6cb3046)**: `trial.html` 코드 게이트 통과 후 `cdn.jsdelivr.net` 완전 차단 상태에서 👥 인물 전체 2.5초(및 unpkg 사용) · ✨ 인물 콕 2명 성공, 제목 크기 100→160% 반영(`ai-cdn-fallback-live.png` · `live-title-size-color.png`).
 
 ### 4일 체험판
 

@@ -24,6 +24,9 @@ REQUIRED = [
     'if (TRIAL.locked){',
 ]
 CONFIG_TAG = '<script src="trial-config.js"></script>'
+# 단일 파일판은 옆에 assets 가 없어 AI 라이브러리 번들을 파일 안에 품어 둔다(마지막 수단)
+BUNDLE_MARKER = "var AI_BUNDLE_B64 = '';"
+BUNDLE = os.path.join(HERE, 'assets', 'ai', 'vision_bundle.mjs')
 
 
 def main():
@@ -51,6 +54,14 @@ def main():
     with open(SAMPLE, 'rb') as f:
         b64 = base64.b64encode(f.read()).decode('ascii')
     single = single.replace(marker, "var SAMPLE_SRC = 'data:image/jpeg;base64,%s';" % b64)
+
+    # 3) AI 라이브러리 번들을 파일 안으로
+    if BUNDLE_MARKER in single:
+        with open(BUNDLE, 'rb') as f:
+            bb64 = base64.b64encode(f.read()).decode('ascii')
+        single = single.replace(BUNDLE_MARKER, "var AI_BUNDLE_B64 = '%s';" % bb64)
+    else:
+        print('주의: AI_BUNDLE_B64 표식이 없어 번들을 품지 못했습니다(외부 주소로만 불러옵니다)')
 
     if 'data:image/jpeg;base64,' not in single or 'MAGAZINE_TRIAL' not in single:
         sys.exit('단일 파일판을 만들지 못했습니다')

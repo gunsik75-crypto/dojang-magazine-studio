@@ -4634,8 +4634,9 @@
        · ✨ 인물 콕 찍기 — InteractiveSegmenter(Magic Touch). 탭한 인물 1명만
        · 👥 인물 전체 자동 — ImageSegmenter. 1순위 selfie_segmenter(약 250KB),
          실패하면 대체 모델 selfie_multiclass_256x256(약 16MB)
-     라이브러리(번들·wasm)와 모델 파일은 CDN 여러 곳과 구글 저장소·HuggingFace를
-     차례로 시도한다(한 곳이 막혀도 다음 곳에서 받는다).
+     라이브러리(번들·wasm)와 모델 파일은 1순위로 이 앱과 같은 주소의 `assets/ai/` 사본에서,
+     그다음 GitHub Pages 주소, 그다음 외부 CDN·구글 저장소·HuggingFace 순으로 시도한다
+     (한 곳이 막혀도 다음 곳에서 받는다).
      사진은 브라우저 밖으로 나가지 않는다.
      ============================================================ */
   var AI = {
@@ -4651,19 +4652,37 @@
     lastErr: '',
     lastTry: ''        /* 마지막으로 쓴 모델 표시 (진단용) */
   };
-  /* MediaPipe 라이브러리(번들 `vision_bundle.mjs` + `/wasm`)를 받아 올 CDN 주소 — 위에서부터 차례로 시도한다.
-     통신사 DNS·회사망·확장 프로그램·광고 차단이 한 곳을 막아도 나머지에서 받아 오게 하기 위함. */
-  var AI_VISION_BASES = [
-    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
-    'https://unpkg.com/@mediapipe/tasks-vision@0.10.14',
-    'https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
-  ];
+  /* MediaPipe 라이브러리(번들 `vision_bundle.mjs` + `/wasm`)를 받아 올 주소 — 위에서부터 차례로 시도한다.
+     1순위는 이 앱과 같은 곳에 직접 넣어 둔 `assets/ai/` 다. 외부 CDN 세 곳이 회사망·보안 프로그램·
+     광고 차단에서 통째로 막혀 `Failed to fetch dynamically imported module` 이 나도, 같은 주소에서
+     받기 때문에 동작한다. 단일 파일판(html 하나만 내려받아 file:// 로 연 경우)은 옆에 assets 가 없어
+     GitHub Pages 주소를 쓴다. 외부 CDN은 그다음 순서의 예비로만 남긴다. */
+  var AI_SELF_HOST = './assets/ai';
+  var AI_SELF_HOST_REMOTE = 'https://gunsik75-crypto.github.io/dojang-magazine-studio/assets/ai';
+  var AI_VISION_BASES = (function(){
+    var list = [];
+    if (location.protocol !== 'file:') list.push(AI_SELF_HOST);   /* 같은 주소의 사본 */
+    list.push(AI_SELF_HOST_REMOTE);
+    list.push('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+    list.push('https://unpkg.com/@mediapipe/tasks-vision@0.10.14');
+    list.push('https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+    return list;
+  })();
+  /* 모델 파일 주소 — 같은 앱 안의 사본이 먼저, 그다음 GitHub Pages 사본, 그다음 외부 저장소 */
+  function aiLocalUrls(name){
+    var list = [];
+    if (location.protocol !== 'file:') list.push(AI_SELF_HOST + '/' + name);
+    list.push(AI_SELF_HOST_REMOTE + '/' + name);
+    return list;
+  }
+  /* 단일 파일판(build.py)이 라이브러리 번들을 파일 안에 품어 둘 때 쓰는 사본. 그 밖에는 비어 있다. */
+  var AI_BUNDLE_B64 = '';
   /* 👥 인물 전체 자동 — 가벼운 selfie_segmenter(float16, 약 250KB, 인물 확률 맵 1장)를 먼저,
      안 되면 selfie_multiclass_256x256(배경+머리카락·얼굴·몸·옷 등 6클래스)로 대체.
      대체 모델은 HuggingFace(litert-community) 사본이 구글 저장소 파일과 같은 파일임을 확인해 두었다(2026-12-17). */
-  var AI_MODEL_ALL_LIST = [
+  var AI_MODEL_ALL_LIST = aiLocalUrls('selfie_segmenter.tflite').concat([
     'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'
-  ];
+  ]);
   var AI_MODEL_MULTI_LIST = [
     'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite',
     'https://huggingface.co/litert-community/MediaPipe-Selfie-Segmentation/resolve/main/selfie_multiclass.tflite'
@@ -4671,9 +4690,10 @@
   /* ✨ 인물 콕 찍기 — magic_touch 모델. MediaPipe 0.10.14 의 InteractiveSegmenter 는
      float32 tflite 만 받아서 HuggingFace 의 int8 .task 묶음은 쓸 수 없음을 확인했다(2026-12-17).
      검증된 주소만 넣는다. */
-  var AI_MODEL_PIN_TRIES = [
-    { url: 'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite', buffer: true }
-  ];
+  var AI_MODEL_PIN_TRIES = aiLocalUrls('magic_touch.tflite').map(function(u){ return { url: u, buffer: true }; })
+    .concat([
+      { url: 'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite', buffer: true }
+    ]);
   var AI_HINT = '컬러로 남길 아이를 사진에서 콕 누르면 그 아이만 컬러로 살아납니다. 여러 명이면 이어서 누르세요.';
   /* 전체 자동 모델 시도 순서 — 앞이 실패하면 다음으로 넘어간다 (모델별 GPU → CPU) */
   var AI_SEG_TRIES = [
@@ -4713,7 +4733,29 @@
   }
 
   function aiHostOf(url){
-    try { return new URL(url).host; } catch (e){ return String(url || '').replace(/^https?:\/\//, '').split('/')[0]; }
+    var s = String(url || '');
+    if (s.indexOf('./') === 0) return '앱 내부 사본(assets/ai)';
+    try { return new URL(s).host; } catch (e){ return s.replace(/^https?:\/\//, '').split('/')[0]; }
+  }
+
+  /* 주소가 전부 막혔을 때의 마지막 수단 — 단일 파일판(build.py)이 파일 안에 품어 둔 번들 사본을
+     Blob 모듈로 만들어 import 한다(네트워크 import 자체가 막힌 곳에서도 쓰기 위함) */
+  function aiVisionFromEmbedded(){
+    return new Promise(function(resolve, reject){
+      if (!AI_BUNDLE_B64) { reject(new Error('품어 둔 번들 없음')); return; }
+      var bin;
+      try { bin = atob(AI_BUNDLE_B64); } catch (e){ reject(new Error('번들 풀기 실패')); return; }
+      var u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var burl = URL.createObjectURL(new Blob([u8], { type: 'text/javascript' }));
+      import(burl).then(function(m){
+        setTimeout(function(){ try { URL.revokeObjectURL(burl); } catch (e){} }, 10000);
+        resolve(m);
+      }, function(e){
+        try { URL.revokeObjectURL(burl); } catch (e2){}
+        reject(e);
+      });
+    });
   }
 
   /* 한 단계가 응답 없이 늘어지면 다음 CDN으로 넘어가도록 시간을 재운다 */
@@ -4788,6 +4830,22 @@
         } catch (e){
           errs.push(host + ': ' + aiErrText(e));
           if (window.console) console.warn('[AI vision ' + host + ']', aiErrText(e));
+        }
+      }
+      /* 어느 주소에서도 못 받았을 때 — 파일 안에 품어 둔 번들이 있으면 그것으로 마지막 시도 */
+      if (AI_BUNDLE_B64){
+        var wbase = (location.protocol === 'file:') ? AI_SELF_HOST_REMOTE : AI_SELF_HOST;
+        try {
+          var evision = await aiTimeout(aiVisionFromEmbedded(), 20000, '품어 둔 라이브러리');
+          var efileset = await aiTimeout(evision.FilesetResolver.forVisionTasks(wbase + '/wasm'), 15000, 'wasm 준비');
+          AI.visionBase = wbase;
+          AI.fileset = efileset;
+          AI.visionErr = '';
+          if (window.console) console.info('[AI vision] 파일에 품어 둔 번들 + ' + wbase);
+          return { vision: evision, fileset: efileset, base: wbase };
+        } catch (e){
+          errs.push('품어 둔 번들: ' + aiErrText(e));
+          if (window.console) console.warn('[AI vision embedded]', aiErrText(e));
         }
       }
       AI.fileset = null; AI.visionBase = '';

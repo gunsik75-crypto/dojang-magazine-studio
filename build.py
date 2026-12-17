@@ -32,6 +32,20 @@ SRC_CANDIDATES = [
     os.path.join(HERE, 'index.html'),
 ]
 SAMPLE_MARKER = "var SAMPLE_SRC = 'assets/sample-dojang.jpg';"
+# 단일 파일판은 옆에 assets 폴더가 없으므로 AI 라이브러리 번들을 파일 안에 품어 둔다(마지막 수단).
+BUNDLE_MARKER = "var AI_BUNDLE_B64 = '';"
+AI_DIR = os.path.join(HERE, 'assets', 'ai')
+# 웹앱 묶음에 함께 넣을 AI 파일(외부 CDN 없이도 인물 콜라주가 동작하도록)
+AI_ENTRIES = [
+    'vision_bundle.mjs',
+    'wasm/vision_wasm_internal.js',
+    'wasm/vision_wasm_internal.wasm',
+    'wasm/vision_wasm_nosimd_internal.js',
+    'wasm/vision_wasm_nosimd_internal.wasm',
+    'selfie_segmenter.tflite',
+    'magic_touch.tflite',
+    'NOTICE.md',
+]
 
 
 def find_source():
@@ -52,17 +66,24 @@ def find_source():
 def main():
     index_path, html = find_source()
 
-    # 1) 단일 파일판: 샘플 사진을 data: URL로 넣는다
+    # 1) 단일 파일판: 샘플 사진과 AI 라이브러리 번들을 파일 안에 품는다
     with open(SAMPLE, 'rb') as f:
         b64 = base64.b64encode(f.read()).decode('ascii')
     single = html.replace(SAMPLE_MARKER, "var SAMPLE_SRC = 'data:image/jpeg;base64,%s';" % b64)
+
+    if BUNDLE_MARKER in single:
+        with open(os.path.join(AI_DIR, 'vision_bundle.mjs'), 'rb') as f:
+            bb64 = base64.b64encode(f.read()).decode('ascii')
+        single = single.replace(BUNDLE_MARKER, "var AI_BUNDLE_B64 = '%s';" % bb64)
+    else:
+        print('주의: AI_BUNDLE_B64 표식이 없어 번들을 품지 못했습니다(외부 주소로만 불러옵니다)')
 
     os.makedirs(DOWNLOADS, exist_ok=True)
     single_path = os.path.join(DOWNLOADS, SINGLE_NAME)
     with open(single_path, 'w', encoding='utf-8') as f:
         f.write(single)
 
-    # 2) 웹앱 묶음
+    # 2) 웹앱 묶음 — assets/ai 를 함께 넣어 외부 CDN 없이도 인물 콜라주가 동작하게 한다
     entries = [
         ('index.html', index_path),
         ('README.md', os.path.join(HERE, 'README.md')),
@@ -70,6 +91,8 @@ def main():
         ('assets/sample-dojang.jpg', SAMPLE),
         ('.gitignore', os.path.join(HERE, '.gitignore')),
     ]
+    for rel in AI_ENTRIES:
+        entries.append(('assets/ai/' + rel, os.path.join(AI_DIR, rel)))
     zip_path = os.path.join(DOWNLOADS, ZIP_NAME)
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
         for arc, path in entries:

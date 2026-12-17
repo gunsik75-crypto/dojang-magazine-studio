@@ -39,6 +39,21 @@
 - **검증(Playwright)**: `downloads/매거진-스튜디오-업그레이드-검증/` — `ai-cdn-fallback.png`(jsdelivr 완전 차단 → unpkg 로 👥 인물 전체 + ✨ 인물 콕 2명), `ai-cdn-fallback-fastly.png`(jsdelivr·unpkg 차단 → fastly), `ai-cdn-allblocked.png`(세 곳 모두 차단 시 원인 표시), `ai-model-hf-fallback.png`(구글 저장소 차단 → HuggingFace multiclass), `text-title-size-100.png` / `text-title-size-160.png` / `text-courage-size-160.png`, `text-color-all.png` / `text-color-title-only.png`.
 - **라이브 확인(6cb3046)**: `trial.html` 코드 게이트 통과 후 `cdn.jsdelivr.net` 완전 차단 상태에서 👥 인물 전체 2.5초(및 unpkg 사용) · ✨ 인물 콕 2명 성공, 제목 크기 100→160% 반영(`ai-cdn-fallback-live.png` · `live-title-size-color.png`).
 
+### 2026-12-17 세 번째 수정 — AI 라이브러리 자체 호스팅(외부 CDN 의존 제거)
+
+- **증상**: 관장님 캡처 `원인: AI 라이브러리를 받지 못했어요 (cdn.jsdelivr.net: Failed to fetch dynamically imported module: https…` — 세 CDN(jsdelivr·unpkg·fastly)이 모두 막히는 네트워크/보안 환경.
+- **해결**: 라이브러리·wasm·모델을 저장소 안에 직접 넣고 **같은 주소(동일 출처)** 에서 받습니다.
+  - `assets/ai/vision_bundle.mjs`, `assets/ai/wasm/vision_wasm_internal.js|.wasm`, `assets/ai/wasm/vision_wasm_nosimd_internal.js|.wasm` (= npm `@mediapipe/tasks-vision@0.10.14` 사본, 합계 약 19MB)
+  - `assets/ai/selfie_segmenter.tflite`(250KB) · `assets/ai/magic_touch.tflite`(6.2MB) — 출처·해시는 `assets/ai/NOTICE.md`
+  - `AI_VISION_BASES` 1순위 `./assets/ai` → 2순위 `https://gunsik75-crypto.github.io/dojang-magazine-studio/assets/ai` → 3~5순위 기존 CDN. `file://`(단일 파일판)일 때는 `./assets/ai` 를 건너뜁니다.
+  - 모델 주소도 `assets/ai/…` → GitHub Pages 사본 → 구글 저장소 순. `magic_touch` 도 자체 호스팅이라 **인물 콕 찍기**가 외부 차단 상태에서 그대로 동작합니다.
+  - `build.py`·`build_trial.py` 는 단일 파일 HTML 안에 `vision_bundle.mjs` 를 base64(`AI_BUNDLE_B64`)로 품어, 주소가 전부 막혀도 마지막 수단으로 Blob import 하게 했습니다.
+  - 웹앱 ZIP(`downloads/도장매거진-스튜디오-웹앱.zip`)에 `assets/ai/` 를 함께 넣어 압축을 풀기만 하면 외부 CDN 없이 동작합니다(12MB).
+- **검증(Playwright, `cdn.jsdelivr.net`·`unpkg`·`fastly`·`storage.googleapis.com`·`huggingface.co`·`script.google.com` 전부 차단)**
+  - 로컬 http(저장소 폴더) `trial.html` → 👥 인물 전체 1.7초(`visionBase: ./assets/ai`, `selfie/GPU`) · ✨ 인물 콕 찍기 2명 성공 → `ai-selfhosted.png` · `ai-selfhosted-pin.png`
+  - 라이브 `trial.html` · 단일 파일(file://) 결과는 아래 라이브 확인 줄 참고
+- 참고: 같은 이유로 `cdn.jsdelivr.net` 에서 받던 **Pretendard 글꼴 CSS** 도 막혀 시스템 글꼴로 보입니다(기능·AI와 무관, 다음에 자체 호스팅 검토).
+
 ### 4일 체험판
 
 - 파일: `trial.html` + `trial-config.js` (+ 단일 파일판용 `build_trial.py`)

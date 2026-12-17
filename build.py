@@ -33,10 +33,13 @@ SRC_CANDIDATES = [
 ]
 SAMPLE_MARKER = "var SAMPLE_SRC = 'assets/sample-dojang.jpg';"
 # 단일 파일판은 옆에 assets 폴더가 없으므로 AI 라이브러리 번들을 파일 안에 품어 둔다(마지막 수단).
+# import() 없이 바로 실행되는 iife 사본을 넣는다 — 피클 미리보기(pickle://)·file:// 에서도 동작.
 BUNDLE_MARKER = "var AI_BUNDLE_B64 = '';"
+BUNDLE_CANDIDATES = ['vision_bundle.iife.js', 'vision_bundle.mjs']
 AI_DIR = os.path.join(HERE, 'assets', 'ai')
 # 웹앱 묶음에 함께 넣을 AI 파일(외부 CDN 없이도 인물 콜라주가 동작하도록)
 AI_ENTRIES = [
+    'vision_bundle.iife.js',
     'vision_bundle.mjs',
     'wasm/vision_wasm_internal.js',
     'wasm/vision_wasm_internal.wasm',
@@ -72,9 +75,14 @@ def main():
     single = html.replace(SAMPLE_MARKER, "var SAMPLE_SRC = 'data:image/jpeg;base64,%s';" % b64)
 
     if BUNDLE_MARKER in single:
-        with open(os.path.join(AI_DIR, 'vision_bundle.mjs'), 'rb') as f:
+        bundle_path = next((os.path.join(AI_DIR, n) for n in BUNDLE_CANDIDATES
+                            if os.path.isfile(os.path.join(AI_DIR, n))), None)
+        if not bundle_path:
+            sys.exit('AI 엔진 파일을 찾지 못했습니다: ' + ', '.join(BUNDLE_CANDIDATES))
+        with open(bundle_path, 'rb') as f:
             bb64 = base64.b64encode(f.read()).decode('ascii')
         single = single.replace(BUNDLE_MARKER, "var AI_BUNDLE_B64 = '%s';" % bb64)
+        print('  품은 AI 엔진:', os.path.basename(bundle_path))
     else:
         print('주의: AI_BUNDLE_B64 표식이 없어 번들을 품지 못했습니다(외부 주소로만 불러옵니다)')
 

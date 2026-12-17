@@ -4657,11 +4657,18 @@
      광고 차단에서 통째로 막혀 `Failed to fetch dynamically imported module` 이 나도, 같은 주소에서
      받기 때문에 동작한다. 단일 파일판(html 하나만 내려받아 file:// 로 연 경우)은 옆에 assets 가 없어
      GitHub Pages 주소를 쓴다. 외부 CDN은 그다음 순서의 예비로만 남긴다. */
+  /* 이 앱이 http(s) 로 열렸는지. 피클 앱 미리보기(pickle://) · 파일(file://) · srcdoc(about:) 처럼
+     http(s) 가 아닌 곳에서는 '앱과 같은 주소의 사본(assets/ai)'이 없거나 브라우저가 모듈·상대주소
+     불러오기를 막으므로 같은 주소 사본은 건너뛰고 GitHub Pages 사본부터 쓴다. */
+  function aiIsWebOrigin(){
+    var p = location.protocol;
+    return p === 'http:' || p === 'https:';
+  }
   var AI_SELF_HOST = './assets/ai';
   var AI_SELF_HOST_REMOTE = 'https://gunsik75-crypto.github.io/dojang-magazine-studio/assets/ai';
   var AI_VISION_BASES = (function(){
     var list = [];
-    if (location.protocol !== 'file:') list.push(AI_SELF_HOST);   /* 같은 주소의 사본 */
+    if (aiIsWebOrigin()) list.push(AI_SELF_HOST);   /* 같은 주소의 사본 */
     list.push(AI_SELF_HOST_REMOTE);
     list.push('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
     list.push('https://unpkg.com/@mediapipe/tasks-vision@0.10.14');
@@ -4671,7 +4678,7 @@
   /* 모델 파일 주소 — 같은 앱 안의 사본이 먼저, 그다음 GitHub Pages 사본, 그다음 외부 저장소 */
   function aiLocalUrls(name){
     var list = [];
-    if (location.protocol !== 'file:') list.push(AI_SELF_HOST + '/' + name);
+    if (aiIsWebOrigin()) list.push(AI_SELF_HOST + '/' + name);
     list.push(AI_SELF_HOST_REMOTE + '/' + name);
     return list;
   }
@@ -4738,23 +4745,25 @@
     try { return new URL(s).host; } catch (e){ return s.replace(/^https?:\/\//, '').split('/')[0]; }
   }
 
-  /* 주소가 전부 막혔을 때의 마지막 수단 — 단일 파일판(build.py)이 파일 안에 품어 둔 번들 사본을
-     Blob 모듈로 만들어 import 한다(네트워크 import 자체가 막힌 곳에서도 쓰기 위함) */
+  /* 주소가 전부 막혔을 때의 마지막 수단 — 단일 파일판(build.py·build_trial.py)이 파일 안에 품어 둔
+     AI 엔진 사본을 그 자리에서 실행한다. import()·Blob 모듈을 쓰지 않아 pickle:// · file:// 에서도 된다. */
   function aiVisionFromEmbedded(){
     return new Promise(function(resolve, reject){
       if (!AI_BUNDLE_B64) { reject(new Error('품어 둔 번들 없음')); return; }
       var bin;
       try { bin = atob(AI_BUNDLE_B64); } catch (e){ reject(new Error('번들 풀기 실패')); return; }
-      var u8 = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      var burl = URL.createObjectURL(new Blob([u8], { type: 'text/javascript' }));
-      import(burl).then(function(m){
-        setTimeout(function(){ try { URL.revokeObjectURL(burl); } catch (e){} }, 10000);
-        resolve(m);
-      }, function(e){
-        try { URL.revokeObjectURL(burl); } catch (e2){}
-        reject(e);
-      });
+      var src;
+      try {
+        if (window.TextDecoder){
+          var u8 = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          src = new TextDecoder('utf-8').decode(u8);
+        } else {
+          src = decodeURIComponent(escape(bin));
+        }
+      } catch (e){ reject(new Error('번들 글자 풀기 실패')); return; }
+      try { resolve(aiEvalVisionSource(src)); }
+      catch (e){ reject(e); }
     });
   }
 
@@ -4774,10 +4783,68 @@
     });
   }
 
-  /* vision_bundle.mjs 불러오기.
-     보통은 import(url) 한 번으로 끝나지만, CORS·MIME·file:// 정책 때문에 import() 가 막히는 환경이 있어
-     그럴 때는 fetch 로 받아 Blob(text/javascript) 으로 만들어 import 한다.
-     (이 번들은 상대 import 가 없는 단일 파일이라 Blob 안에서도 그대로 동작한다) */
+  /* AI 엔진 파일을 <script> 로 불러 전역(window.__MP_VISION__)에서 꺼낸다.
+     import() 를 쓰지 않으므로 pickle:// · file:// 처럼 모듈 불러오기가 막힌 곳에서도 동작한다. */
+  function aiScriptLoad(url, ms){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      var done = false, timer = null;
+      function finish(err){
+        if (done) return; done = true;
+        if (timer) clearTimeout(timer);
+        if (err) reject(err); else resolve();
+      }
+      s.src = url; s.async = true;
+      s.onload = function(){ finish(null); };
+      s.onerror = function(){ finish(new Error('스크립트를 받지 못했어요')); };
+      timer = setTimeout(function(){ finish(new Error('스크립트 시간 초과(' + Math.round(ms / 1000) + '초)')); }, ms || 15000);
+      try { (document.head || document.documentElement).appendChild(s); }
+      catch (e){ finish(e); }
+      setTimeout(function(){ try { if (s.parentNode) s.parentNode.removeChild(s); } catch (e){} }, 60000);
+    });
+  }
+  function aiVisionGlobal(){
+    var g = window.__MP_VISION__;
+    return (g && g.FilesetResolver && g.ImageSegmenter && g.InteractiveSegmenter) ? g : null;
+  }
+  /* 글자로 받은 엔진 소스를 그 자리에서 실행한다 (엄격한 보안 정책으로 <script> 까지 막힌 곳용) */
+  function aiEvalVisionSource(src){
+    if (!src || src.length < 2048) throw new Error('AI 엔진 파일이 비어 있어요');
+    try { (0, eval)(src); } catch (e){ throw new Error('AI 엔진 실행 실패: ' + aiErrText(e)); }
+    var g = aiVisionGlobal();
+    if (!g) throw new Error('AI 엔진을 실행했지만 쓸 수 없어요');
+    return g;
+  }
+  function aiVisionFromFetchEval(base, ms){
+    var cached = aiVisionGlobal();
+    if (cached) return Promise.resolve(cached);
+    return aiTimeout(fetch(base + '/vision_bundle.iife.js', { mode: 'cors' }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function(src){ return aiEvalVisionSource(src); }), ms || 12000, 'AI 엔진 받기');
+  }
+  /* AI 엔진 준비 — ① 일반 <script>(iife) → ② 받아서 직접 실행 → ③ 예전 방식(동적 import) */
+  async function aiLoadVisionModule(base, ms){
+    var cached = aiVisionGlobal();
+    if (cached) return cached;
+    var errs = [];
+    try {
+      await aiScriptLoad(base + '/vision_bundle.iife.js', ms);
+      var g1 = aiVisionGlobal();
+      if (g1) return g1;
+      errs.push('script: 엔진이 준비되지 않음');
+    } catch (e1){ errs.push('script: ' + aiErrText(e1)); }
+    try {
+      return await aiVisionFromFetchEval(base, ms);
+    } catch (e2){ errs.push('fetch: ' + aiErrText(e2)); }
+    try {
+      return await aiImportVision(base);   /* iife 사본이 없는 예전 주소(CDN)용 */
+    } catch (e3){ errs.push('import: ' + aiErrText(e3)); }
+    throw new Error(errs.join(' / '));
+  }
+
+  /* vision_bundle.mjs 를 동적 import 로 불러오기(예전 방식).
+     CORS·MIME·file:// 정책 때문에 import() 가 막히면 fetch 로 받아 Blob 모듈로 만든다. */
   function aiImportVision(base){
     var url = base + '/vision_bundle.mjs';
     return import(url).catch(function(err){
@@ -4811,17 +4878,28 @@
     });
   }
 
-  /* 라이브러리(번들 + wasm) 를 쓸 수 있는 CDN 을 찾아 기억해 둔다. 성공한 주소는 AI.visionBase */
+  /* 라이브러리(번들 + wasm) 를 쓸 수 있는 주소를 찾아 기억해 둔다. 성공한 주소는 AI.visionBase
+     · 어느 주소도 안 될 때 사용자를 오래 기다리게 하지 않도록 전체 시간예산(budget)을 두고,
+     · 지금 몇 번째 주소를 시도 중인지 상태줄에 보여 준다. */
   function aiLoadVision(){
     if (AI.visionP) return AI.visionP;
     var p = (async function(){
       var errs = [];
+      var web = aiIsWebOrigin();
+      var budget = web ? 90000 : 50000;   /* 모든 주소를 다 돌아도 이 시간을 넘기면 포기 */
+      var stage = web ? 12000 : 8000;     /* 한 단계(엔진·wasm)당 기다리는 시간 */
+      var t0 = Date.now();
       for (var i = 0; i < AI_VISION_BASES.length; i++){
         var base = AI_VISION_BASES[i], host = aiHostOf(base);
+        if (Date.now() - t0 > budget){
+          errs.push('시간이 오래 걸려 남은 주소는 건너뜀');
+          break;
+        }
+        aiStatus('AI 엔진을 준비하고 있어요 (' + (i + 1) + '/' + AI_VISION_BASES.length + ') · ' + host, true);
         try {
-          var vision = await aiTimeout(aiImportVision(base), 20000, '라이브러리 내려받기');
-          await aiTimeout(aiCheckWasm(base), 12000, 'wasm 확인');
-          var fileset = await aiTimeout(vision.FilesetResolver.forVisionTasks(base + '/wasm'), 15000, 'wasm 준비');
+          var vision = await aiLoadVisionModule(base, stage);
+          await aiTimeout(aiCheckWasm(base), stage, 'wasm 확인');
+          var fileset = await aiTimeout(vision.FilesetResolver.forVisionTasks(base + '/wasm'), stage, 'wasm 준비');
           AI.visionBase = base;
           AI.fileset = fileset;
           AI.visionErr = '';
@@ -4832,12 +4910,13 @@
           if (window.console) console.warn('[AI vision ' + host + ']', aiErrText(e));
         }
       }
-      /* 어느 주소에서도 못 받았을 때 — 파일 안에 품어 둔 번들이 있으면 그것으로 마지막 시도 */
+      /* 어느 주소에서도 못 받았을 때 — 파일 안에 품어 둔 엔진이 있으면 그것으로 마지막 시도 */
       if (AI_BUNDLE_B64){
-        var wbase = (location.protocol === 'file:') ? AI_SELF_HOST_REMOTE : AI_SELF_HOST;
+        var wbase = web ? AI_SELF_HOST : AI_SELF_HOST_REMOTE;
+        aiStatus('AI 엔진을 파일 안에서 꺼내는 중이에요…', true);
         try {
-          var evision = await aiTimeout(aiVisionFromEmbedded(), 20000, '품어 둔 라이브러리');
-          var efileset = await aiTimeout(evision.FilesetResolver.forVisionTasks(wbase + '/wasm'), 15000, 'wasm 준비');
+          var evision = await aiTimeout(Promise.resolve().then(aiVisionFromEmbedded), 20000, '품어 둔 라이브러리');
+          var efileset = await aiTimeout(evision.FilesetResolver.forVisionTasks(wbase + '/wasm'), stage, 'wasm 준비');
           AI.visionBase = wbase;
           AI.fileset = efileset;
           AI.visionErr = '';
@@ -5135,8 +5214,34 @@
     saveSoon();
   }
 
+  /* 지금 어디서 열렸는지에 맞는 안내 — pickle:// 미리보기에서는 브라우저 보안 때문에 AI 가 막힐 수 있다 */
+  function aiPlaceHint(){
+    if (aiIsWebOrigin()) return '';
+    var scheme = String(location.protocol || '').replace(':', '');
+    if (scheme === 'pickle') return ' · 앱 미리보기(pickle://)에서는 AI가 막힐 수 있어요 · 크롬/엣지 브라우저로 열면 바로 됩니다';
+    if (scheme === 'file') return ' · 파일로 바로 열면 AI가 막힐 수 있어요 · 크롬/엣지에 끌어놓거나 주소(https)로 열면 바로 됩니다';
+    return ' · 지금 화면(' + (scheme || '알 수 없음') + ')에서는 AI가 막힐 수 있어요 · 크롬/엣지 브라우저로 열면 바로 됩니다';
+  }
+
+  /* 어떤 이유로든 응답이 없을 때 버튼이 '잠긴 채' 남지 않게 하는 안전장치 */
+  var aiWatchTimer = null;
+  function aiWatchStart(btnId, ms){
+    aiWatchStop();
+    aiWatchTimer = setTimeout(function(){
+      aiWatchTimer = null;
+      AI.busy = false;
+      AI.lastErr = AI.lastErr || '응답 없음(시간 초과)';
+      aiBusyBtn('aiPinBtn', false);
+      aiBusyBtn('aiAllBtn', false);
+      aiStatus('AI가 응답하지 않아 멈췄어요 · 다시 눌러 보시거나 🎯 포커스·🖌️ 브러시를 써 주세요' + aiPlaceHint(), true);
+    }, ms || 180000);
+  }
+  function aiWatchStop(){
+    if (aiWatchTimer){ clearTimeout(aiWatchTimer); aiWatchTimer = null; }
+  }
+
   function aiFail(msg){
-    aiStatus(msg, true);
+    aiStatus(msg + aiPlaceHint(), true);
     toast('AI를 지금 쓸 수 없어요 · 🎯 포커스나 🖌️ 브러시로 칠해 주세요');
   }
 
@@ -5162,6 +5267,7 @@
 
     AI.busy = true;
     aiBusyBtn('aiPinBtn', true, '인물 찾는 중…');
+    aiWatchStart('aiPinBtn');
     aiStatus(AI.layers.length ? '한 명 더 찾는 중이에요…' : 'AI 모델을 불러오는 중이에요 (처음 한 번만)…', true);
     try {
       var seg = await aiGetPinSegmenter();
@@ -5198,6 +5304,7 @@
         + (AI.lastErr ? ' · 원인: ' + aiErrText(AI.lastErr) : ''));
     } finally {
       AI.busy = false;
+      aiWatchStop();
       aiBusyBtn('aiPinBtn', false);
     }
   }
@@ -5213,6 +5320,7 @@
     AI.busy = true;
     AI.lastErr = '';
     aiBusyBtn('aiAllBtn', true, '인물 찾는 중…');
+    aiWatchStart('aiAllBtn');
     aiStatus('AI 모델을 불러오는 중이에요 (처음 한 번만)…', true);
     try {
       var input;
@@ -5269,6 +5377,7 @@
         + (AI.lastErr ? ' · 원인: ' + AI.lastErr : ''));
     } finally {
       AI.busy = false;
+      aiWatchStop();
       aiBusyBtn('aiAllBtn', false);
     }
   }
@@ -5299,12 +5408,16 @@
   }
 
   $('aiPinBtn').addEventListener('click', function(){
+    if (AI.busy){ toast('AI가 아직 분석 중이에요 · 잠시만 기다려 주세요'); return; }
     if (!PHOTO.img || !PHOTO.img.naturalWidth){ pendingMode = 'pin'; pickPhoto(); return; }
     setMode('pin');
     revealPinBar();
     toast('컬러로 남길 아이를 사진에서 콕 눌러 주세요');
   });
-  $('aiAllBtn').addEventListener('click', function(){ runAiAll(); });
+  $('aiAllBtn').addEventListener('click', function(){
+    if (AI.busy){ toast('AI가 아직 분석 중이에요 · 잠시만 기다려 주세요'); return; }
+    runAiAll();
+  });
   $('aiUndoBtn').addEventListener('click', aiUndo);
   $('aiClearBtn').addEventListener('click', aiClearAll);
   $('aiBrushBtn').addEventListener('click', function(){ setMode('paint'); });
@@ -5466,6 +5579,8 @@
     hit: function(){ return HIT; },
     runAiPin: runAiPin,
     runAiAll: runAiAll,
+    aiPlaceHint: aiPlaceHint,
+    aiIsWebOrigin: aiIsWebOrigin,
     setText: function(target, x, y){
       setPart(TEXT_PARTS.indexOf(target) >= 0 ? target : 'title', true);
       setTextOffset(x, y);

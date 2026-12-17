@@ -127,3 +127,54 @@ python3 build_trial.py    # 체험판 → downloads/도장-매거진-스튜디�
 - 기본 샘플 사진을 **범용 태권도 수련 사진**(AI 생성 · 1080×1350 · 간판·로고·글자 없음)으로 교체 —
   처음 여는 관장님이 다른 도장(다온태권도) 사진을 보지 않습니다. `assets/sample-dojang.jpg` 한 파일만 바꾸면
   `trial.html`·`demo.html`·단일 파일판이 함께 바뀝니다(`build.py`·`build_trial.py` 가 base64로 인라인).
+
+### 2026-12-17 네 번째 수정 — 피클 앱 미리보기(pickle://) 대응 · 버튼 잠김 제거
+
+관장님 제보: 채팅에 올린 `도장-매거진-스튜디오.html` 을 눌러 **피클 앱 안 미리보기(`pickle://…`)** 로 열었더니
+`원인: AI 라이브러리를 받지 못했어요 (앱 내부 사본(assets/ai): Failed to fetch dynamically imported module: pic…)`
+가 뜨고, 그다음에는 `인물 전체` 버튼이 **눌러지지도 않았습니다**.
+
+원인 두 가지
+
+1. 예전 코드는 `location.protocol !== 'file:'` 일 때만 같은 주소 사본을 건너뛰었기 때문에, `pickle:` 에서도
+   `./assets/ai`(상대 주소 → `pickle://…/assets/ai`)를 첫 순서로 시도했습니다. 그 주소는 없거나 브라우저가
+   모듈 `import()` 를 막아 바로 실패합니다.
+2. 실패한 시도가 주소 5곳 × (엔진 20초 + wasm 12초 + 준비 15초) 로 늘어져 **3~5분 동안 `AI.busy = true`** 로
+   남았고, 그동안 두 AI 버튼이 `disabled` 라 "눌러지지 않는" 것처럼 보였습니다.
+
+고친 것
+
+- **`import()` 없는 엔진 사본 추가** — `tools/make_iife.py` 가 `vision_bundle.mjs` 의 마지막 `export{…}` 한 줄을
+  `window.__MP_VISION__ = {…}` 로 바꿔 **`assets/ai/vision_bundle.iife.js`** 를 만듭니다(저장소에 함께 올림, 자동 생성 파일).
+  앱은 ① `<script src=…/vision_bundle.iife.js>` → ② `fetch` 로 받아 그 자리에서 실행 → ③ 예전 `import()` 순으로 시도합니다.
+- **출처 판별** — `aiIsWebOrigin()` 로 `http:`·`https:` 인지 확인하고, 아닌 곳(`pickle:`·`file:`·`about:`)에서는
+  `./assets/ai` 를 **아예 건너뛰고** GitHub Pages 사본(`AI_SELF_HOST_REMOTE`)부터 씁니다. 모델 주소도 같습니다.
+- **파일 안에 품는 엔진 교체** — `build.py`·`build_trial.py` 가 `.mjs` 대신 `.iife.js` 를 단일 파일에 넣고,
+  꺼낼 때 `import(blob)` 대신 그 자리에서 실행합니다(`TextDecoder` → `eval`). pickle://·file:// 에서도 됩니다.
+- **시간예산·진행 표시** — 주소마다 엔진·wasm 단계를 8~12초로 줄이고, 전체 50초(http(s)는 90초)를 넘기면 남은 주소를
+  건너뜁니다. 상태줄에 `AI 엔진을 준비하고 있어요 (2/5) · unpkg.com` 처럼 지금 몇 번째인지 보입니다.
+- **버튼 잠김 안전장치** — `aiWatchStart()` 가 180초 안전장치로 `AI.busy` 와 두 버튼을 무조건 풉니다(`AI_WATCH`).
+  분석 중에 버튼을 다시 누르면 `AI가 아직 분석 중이에요 · 잠시만 기다려 주세요` 토스트로 알려 줍니다.
+- **안내 문구** — 실패하면 상태줄 끝에 `· 앱 미리보기(pickle://)에서는 AI가 막힐 수 있어요 · 크롬/엣지 브라우저로 열면
+  바로 됩니다` (`aiPlaceHint()`). `file:`·`about:` 에서는 그에 맞는 문구.
+
+검증 (Playwright · headless Chromium · 외부 CDN 7곳 전부 차단)
+
+| 상황 | 결과 | 시간 |
+| --- | --- | --- |
+| 로컬 http `trial.html` | 👥 인물 전체 성공(인물 1명, 마스크 21.8%) · ✨ 콕 2명 · `visionBase=./assets/ai` (iife `<script>`) | 3.5초 |
+| 단일 파일 `file://` | 성공 · `visionBase=GitHub Pages 사본` (iife → 없으면 mjs 폴백) | 4.5초 |
+| `about:srcdoc` iframe (= picke:// 흉내) | 성공 · `protocol=about:` 인데도 원격 iife 로 동작 | 4.4초 |
+| 위 상황 + 깃허브까지 전부 차단 | 1.8초 만에 실패 · **버튼 잠김 없음** · 안내 문구 표시 · `AI.busy=false` | 1.8초 |
+
+- 스크린샷: `downloads/매거진-스튜디오-업그레이드-검증/pickle-local-all.png`·`pickle-single-all.png`·`pickle-srcdoc-all.png`
+- 테스트 스크립트: `tmp/selfhost/test_pickle.py` (소스만 임시 폴더, 저장소에는 넣지 않음)
+- 빌드: `python3 tools/sync_trial.py` → `python3 build_trial.py` → `python3 build.py` (모두 `vision_bundle.iife.js` 를 품음)
+
+남은 한계
+
+- 네트워크가 아예 없는 상태에서는 엔진은 파일 안에서 꺼내지만 **wasm(약 2.5MB)·모델 파일**은 원격에서 받아야 해
+  `인물 전체/콕` 이 실패합니다(안내 문구 + 버튼 잠김 없음). wasm·모델까지 품으려면 단일 파일이 4MB 이상이 되어 넣지 않았습니다.
+- `pickle:` 스킴의 실제 앱 안에서는 이 환경에서 직접 열 수 없어, 같은 조건(비-http 출처 + 불투명 origin)인
+  `about:srcdoc`·`file://` 로 대신 확인했습니다. 실제 피클 미리보기에서도 `<script src>`·`fetch` 가 막히면
+  파일에 품은 엔진으로 넘어가고, wasm 만 원격이므로 실패하더라도 안내 문구와 함께 1~2초 안에 멈춥니다.

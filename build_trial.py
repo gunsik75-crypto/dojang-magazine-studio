@@ -25,8 +25,10 @@ REQUIRED = [
 ]
 CONFIG_TAG = '<script src="trial-config.js"></script>'
 # 단일 파일판은 옆에 assets 가 없어 AI 라이브러리 번들을 파일 안에 품어 둔다(마지막 수단)
+# import() 없이 바로 실행되는 iife 사본 — 피클 미리보기(pickle://)·file:// 에서도 동작
 BUNDLE_MARKER = "var AI_BUNDLE_B64 = '';"
-BUNDLE = os.path.join(HERE, 'assets', 'ai', 'vision_bundle.mjs')
+BUNDLE_CANDIDATES = ['vision_bundle.iife.js', 'vision_bundle.mjs']
+AI_DIR = os.path.join(HERE, 'assets', 'ai')
 
 
 def main():
@@ -57,9 +59,14 @@ def main():
 
     # 3) AI 라이브러리 번들을 파일 안으로
     if BUNDLE_MARKER in single:
-        with open(BUNDLE, 'rb') as f:
+        bundle_path = next((os.path.join(AI_DIR, n) for n in BUNDLE_CANDIDATES
+                            if os.path.isfile(os.path.join(AI_DIR, n))), None)
+        if not bundle_path:
+            sys.exit('AI 엔진 파일을 찾지 못했습니다: ' + ', '.join(BUNDLE_CANDIDATES))
+        with open(bundle_path, 'rb') as f:
             bb64 = base64.b64encode(f.read()).decode('ascii')
         single = single.replace(BUNDLE_MARKER, "var AI_BUNDLE_B64 = '%s';" % bb64)
+        print('  품은 AI 엔진:', os.path.basename(bundle_path))
     else:
         print('주의: AI_BUNDLE_B64 표식이 없어 번들을 품지 못했습니다(외부 주소로만 불러옵니다)')
 

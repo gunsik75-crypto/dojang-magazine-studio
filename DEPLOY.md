@@ -51,7 +51,10 @@
   - 웹앱 ZIP(`downloads/도장매거진-스튜디오-웹앱.zip`)에 `assets/ai/` 를 함께 넣어 압축을 풀기만 하면 외부 CDN 없이 동작합니다(12MB).
 - **검증(Playwright, `cdn.jsdelivr.net`·`unpkg`·`fastly`·`storage.googleapis.com`·`huggingface.co`·`script.google.com` 전부 차단)**
   - 로컬 http(저장소 폴더) `trial.html` → 👥 인물 전체 1.7초(`visionBase: ./assets/ai`, `selfie/GPU`) · ✨ 인물 콕 찍기 2명 성공 → `ai-selfhosted.png` · `ai-selfhosted-pin.png`
-  - 라이브 `trial.html` · 단일 파일(file://) 결과는 아래 라이브 확인 줄 참고
+  - 라이브 `https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html` → 👥 인물 전체 2.2초 · ✨ 인물 콕 2명 성공, 요청은 전부 `gunsik75-crypto.github.io/dojang-magazine-studio/assets/ai/…` → `ai-selfhosted-live.png` · `ai-selfhosted-live-pin.png`
+  - 라이브 · 폰 화면(390×844 터치) → 👥 2.7초 · ✨ 콕 1명 5.0초(6.2MB magic_touch 첫 내려받기 포함) 성공 → `ai-selfhosted-live-mobile.png` · `ai-selfhosted-live-mobile-pin.png`
+  - 단일 파일(`file://` `downloads/도장-매거진-스튜디오-체험판.html`, 번들 내장 + GitHub Pages wasm) → 👥 2.7초 · ✨ 2명 성공 → `ai-selfhosted-singlefile.png`
+  - 웹앱 ZIP 풀어서 로컬 http → 👥 1.9초 · ✨ 2명 성공, 요청은 `assets/ai` 뿐 → `ai-selfhosted-webapp-zip.png`
 - 참고: 같은 이유로 `cdn.jsdelivr.net` 에서 받던 **Pretendard 글꼴 CSS** 도 막혀 시스템 글꼴로 보입니다(기능·AI와 무관, 다음에 자체 호스팅 검토).
 
 ### 4일 체험판

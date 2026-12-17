@@ -423,6 +423,19 @@
   }
 
   .mini-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  /* 문구 꾸미기 패널 (06 문구) */
+  .deco-panel{
+    margin-top:14px;padding:12px 11px 13px;border-radius:13px;
+    background:var(--gold-wash);border:1px dashed var(--gold-soft);
+  }
+  .deco-panel .flabel{margin-top:10px}
+  .deco-head{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink)}
+  .deco-head .ico{font-size:13px;line-height:1}
+  .deco-head b{font-weight:800;letter-spacing:-.01em}
+  .deco-head span:last-child{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em}
+  /* 글자 이동 퀵 바의 문구 칩 */
+  .partchips{margin-top:6px;gap:4px}
+  .partchips .chip{font-size:10.5px;padding:5px 8px}
   .notice{
     font-size:11px;color:var(--ink-soft);line-height:1.5;margin:10px 0 0;
     padding:9px 11px;border-radius:10px;background:rgba(18,27,41,.05);
@@ -804,11 +817,10 @@
       <div class="bb-top">
         <div class="pb-orb" aria-hidden="true">✍️</div>
         <div class="bb-track">
-          <div class="bb-lab"><span>잡은 글자</span><b id="textTargetVal">제목</b></div>
-          <div class="bb-actions" style="grid-template-columns:1fr 1fr;margin-top:6px">
-            <button class="bb-btn" id="textTargetTitle" type="button" aria-pressed="true"><span class="ico">🅰️</span>제목</button>
-            <button class="bb-btn" id="textTargetQuote" type="button" aria-pressed="false"><span class="ico">❝</span>인용구</button>
-          </div>
+          <div class="bb-lab"><span>잡은 문구</span><b id="textTargetVal">제목</b></div>
+          <div class="chips partchips" id="textPartChips"></div>
+          <div class="bb-lab" style="margin-top:7px"><span>글씨 크기</span><b id="textPartSizeVal">100%</b></div>
+          <input type="range" id="textPartSize" min="50" max="200" step="5" value="100" aria-label="잡은 문구 글씨 크기" />
         </div>
       </div>
       <div class="bb-track" style="margin-top:6px">
@@ -993,7 +1005,7 @@
         <button class="btn small ghost" id="moveQuoteBtn" type="button">❝ 인용구 옮기기</button>
         <button class="btn small ghost" id="moveResetBtn" type="button">자리 초기화</button>
       </div>
-      <p class="notice">캔버스 위 <b>✍️ 글자 이동</b> 모드에서 글자를 마우스·손가락으로 잡아 끌면 아이 얼굴을 피해 옮길 수 있어요. 잡은 블록에는 점선 테두리가 보이고, 저장한 PNG에는 점선이 나가지 않습니다.</p>
+      <p class="notice">캔버스 위 <b>✍️ 글자 이동</b> 모드에서 <b>상단·배지·제목·부제·인용구·본문·하단</b>을 하나씩 잡아 끌면 아이 얼굴을 피해 옮길 수 있어요. 잡은 문구에는 점선 테두리가 보이고, 저장한 PNG에는 점선이 나가지 않습니다.</p>
     </div>
 
     <div class="sec">
@@ -1040,17 +1052,7 @@
       </div>
       <div class="chips" id="quoteChips" style="margin-top:12px"></div>
 
-      <p class="flabel" style="margin-top:16px">제목 글씨 크기</p>
-      <div class="slider">
-        <div class="lab"><span>제목 크기</span><span id="titleScaleVal">100%</span></div>
-        <input type="range" id="titleScale" min="60" max="160" step="5" value="100" aria-label="제목 글씨 크기" />
-      </div>
-      <div class="mini-actions" style="margin-top:0">
-        <button class="btn small ghost" id="titleScaleReset" type="button">기본 크기로</button>
-        <span class="hintline">모든 표지 템플릿에 바로 적용됩니다</span>
-      </div>
-
-      <p class="flabel" style="margin-top:16px">제목 글씨체</p>
+      <p class="flabel" style="margin-top:16px">글씨체</p>
       <div class="chips" id="fontChips"></div>
       <button class="chip" id="quoteFontChip" type="button" aria-pressed="true" style="margin-top:8px">인용구에도 같이 적용</button>
       <div class="font-file">
@@ -1058,14 +1060,22 @@
         <span class="hintline" id="fontFileName">내 PC의 폰트 파일을 넣으면 바로 써요</span>
       </div>
 
-      <p class="flabel" style="margin-top:16px">글씨 색깔</p>
-      <div class="swatches" id="colorSwatches"></div>
-      <p class="flabel" style="margin-top:12px">색을 바꿀 글씨</p>
-      <div class="chips" id="inkScopeChips">
-        <button class="chip" type="button" data-v="all" aria-pressed="true">전체 글씨 (제목+인용구+본문)</button>
-        <button class="chip" type="button" data-v="title" aria-pressed="false">제목만</button>
+      <div class="deco-panel">
+        <div class="deco-head"><span class="ico" aria-hidden="true">✍️</span><b>문구 꾸미기</b><span>문구마다 따로</span></div>
+        <p class="flabel">꾸밀 문구 선택</p>
+        <div class="chips" id="partChips"></div>
+        <div class="slider" style="margin-top:10px">
+          <div class="lab"><span id="partSizeLab">제목 글씨 크기</span><span id="partSizeVal">100%</span></div>
+          <input type="range" id="partSize" min="50" max="200" step="5" value="100" aria-label="선택한 문구 글씨 크기" />
+        </div>
+        <p class="flabel" style="margin-top:12px">글씨 색</p>
+        <div class="swatches" id="colorSwatches"></div>
+        <div class="mini-actions">
+          <button class="btn small gold" id="inkApplyAll" type="button">이 색을 전체 문구에 적용</button>
+          <button class="btn small ghost" id="partReset" type="button">이 문구 처음으로</button>
+        </div>
+        <p class="notice" style="margin-top:10px">문구를 고르고 크기(<b>50~200%</b>)와 색을 바꾸면 <b>그 문구만</b> 바뀝니다. 캔버스에서는 <b>✍️ 글자 이동</b>에서 문구를 하나씩 잡아 끌어 옮겨요.</p>
       </div>
-      <p class="notice" style="margin-top:9px">기본은 템플릿 색, 무지개 원은 직접 색 고르기예요. <b>전체 글씨</b>를 고르면 제목은 물론 인용구·부제·본문·헤더·하단 문구까지 한 번에 바뀝니다.</p>
     </div>
 
     <div class="sec">
@@ -1639,7 +1649,16 @@
     erase: false,
     mode: 'pan',
     frame: null,                       /* null = 템플릿 기본 프레임 */
-    text: { tx: 0, ty: 0, qx: 0, qy: 0, target: 'title' },
+    text: { target: 'title' },             /* 지금 잡은 문구 덩어리 */
+    textStyles: {                        /* 문구마다 자리 · 크기 · 색 */
+      header: { x: 0, y: 0, size: 100, color: 'template' },
+      badge: { x: 0, y: 0, size: 100, color: 'template' },
+      title: { x: 0, y: 0, size: 100, color: 'template' },
+      subtitle: { x: 0, y: 0, size: 100, color: 'template' },
+      quote: { x: 0, y: 0, size: 100, color: 'template' },
+      body: { x: 0, y: 0, size: 100, color: 'template' },
+      footer: { x: 0, y: 0, size: 100, color: 'template' }
+    },
     copyright: 'Copyright © ' + new Date().getFullYear() + ' DOJANG MAGAZINE. All rights reserved.'
   };
 
@@ -1691,11 +1710,19 @@
     return (state.quoteFont && o && o.fam) ? o.fam : base;
   }
   function customInk(){
-    return (state.titleColor && state.titleColor !== 'template') ? state.titleColor : null;
+    /* 일곱 덩어리가 모두 같은 색이면 구분선까지 그 색으로 맞춘다(예전 '전체 글씨' 느낌) */
+    ensureTextStyles();
+    var first = null;
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      var c = state.textStyles[TEXT_PARTS[i]].color;
+      if (!c || c === 'template') return null;
+      if (first == null) first = c;
+      else if (first !== c) return null;
+    }
+    return first;
   }
-  function titleInk(base){ return customInk() || base; }
-  /* 글씨 색 범위 — 'all'이면 제목·인용구·부제·본문·헤더·하단까지 같은 색, 'title'이면 제목만 */
-  function allInk(){ return state.colorScope !== 'title'; }
+  function titleInk(base){ return partInk('title', base); }
+  function allInk(){ return !!customInk(); }
   function hexLum(hex){
     var h = String(hex || '').replace('#', '');
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
@@ -1704,8 +1731,8 @@
     var b = parseInt(h.substr(4, 2), 16) || 0;
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   }
-  function titleShadowOn(ctx, blur, alpha){
-    var c = customInk();
+  function titleShadowOn(ctx, blur, alpha, part){
+    var c = part ? partColor(part) : customInk();
     if (lightTheme()){ shadowOff(ctx); return; }
     if (c && hexLum(c) > 0.55){ shadowOn(ctx, 18, Math.min(0.3, (alpha == null ? 0.42 : alpha) * 0.7), 3); return; }
     if (c && hexLum(c) < 0.45){
@@ -1718,8 +1745,8 @@
   }
 
   /* 사진 위 작은 글씨가 읽히게 하는 얇은 후광 — 글씨가 밝으면 어두운 후광, 어두우면 흰 후광 */
-  function haloOn(ctx){
-    var c = (customInk() && allInk()) ? customInk() : null;
+  function haloOn(ctx, part){
+    var c = part ? partColor(part) : ((customInk() && allInk()) ? customInk() : null);
     var lightInk = c ? (hexLum(c) > 0.55) : !lightTheme();
     ctx.shadowColor = lightInk ? 'rgba(5,8,14,.62)' : 'rgba(255,255,255,.88)';
     ctx.shadowBlur = lightInk ? 8 : 9;
@@ -1792,11 +1819,11 @@
     return { size: minSize, lines: wrapLines(ctx, text, maxW, false) };
   }
 
-  function autoSize(ctx, text, family, weight, maxW, maxSize, minSize, maxLines){
-    /* 원래(100%) 크기를 먼저 재 두고, 사용자가 고른 배율만큼 다시 맞춘다.
+  function autoSize(ctx, text, family, weight, maxW, maxSize, minSize, maxLines, part){
+    /* 원래(100%) 크기를 먼저 재 두고, 그 문구의 배율(50~200%)만큼 다시 맞춘다.
        baseSize 는 제목 위쪽 기준을 잡는 데 쓴다(커져도 위로 넘치지 않게 아래로 자람). */
     var plain = fitText(ctx, text, family, weight, maxW, maxSize, minSize, maxLines);
-    var k = titleScaleK();
+    var k = part ? partK(part) : 1;
     var t = plain;
     if (k !== 1){
       t = fitText(ctx, text, family, weight, Math.min(Math.round(maxW * k), W - 144),
@@ -2109,36 +2136,80 @@
     ctx.restore();
   }
 
-  /* 글자 블록 이동 */
-  function textOffset(key){
-    return key === 'quote' ? [state.text.qx, state.text.qy] : [state.text.tx, state.text.ty];
+  /* ============================================================
+     문구 7덩어리 — 상단 · 배지 · 제목 · 부제 · 인용구 · 본문 · 하단
+     덩어리마다 자리(x·y) · 크기(size %) · 색(color)을 따로 저장한다.
+     ============================================================ */
+  var TEXT_PARTS = ['header', 'badge', 'title', 'subtitle', 'quote', 'body', 'footer'];
+  var PART_LABEL = { header: '상단', badge: '배지', title: '제목', subtitle: '부제', quote: '인용구', body: '본문', footer: '하단' };
+
+  /* 이동 범위 — 1080×1350 캔버스 어디로든 옮길 수 있게 넓게 잡는다.
+     글자 덩어리는 템플릿마다 시작 자리가 달라서(왼쪽 62~72 · 오른쪽 정렬 1008 · 가운데 540,
+     위 100~520 · 아래 380~1324), 좌우 ±900 · 위아래 ±1000 이면
+     덩어리를 캔버스 왼쪽·오른쪽·위·아래 끝까지 자유롭게 옮길 수 있다. */
+  var TEXT_X_MIN = -900, TEXT_X_MAX = 900;
+  var TEXT_Y_MIN = -1000, TEXT_Y_MAX = 1000;
+
+  function newTextStyle(){ return { x: 0, y: 0, size: 100, color: 'template' }; }
+  function ensureTextStyles(){
+    if (!state.textStyles || typeof state.textStyles !== 'object') state.textStyles = {};
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      var p = TEXT_PARTS[i];
+      var st = state.textStyles[p];
+      if (!st || typeof st !== 'object') st = state.textStyles[p] = newTextStyle();
+      var x = parseFloat(st.x), y = parseFloat(st.y), z = parseFloat(st.size);
+      st.x = Math.max(TEXT_X_MIN, Math.min(TEXT_X_MAX, Math.round(isFinite(x) ? x : 0)));
+      st.y = Math.max(TEXT_Y_MIN, Math.min(TEXT_Y_MAX, Math.round(isFinite(y) ? y : 0)));
+      st.size = Math.max(50, Math.min(200, isFinite(z) && z > 0 ? Math.round(z) : 100));
+      if (typeof st.color !== 'string' || !st.color) st.color = 'template';
+    }
+    return state.textStyles;
   }
-  function beginText(ctx, key){
+  function partStyle(part){
+    ensureTextStyles();
+    return state.textStyles[part] || state.textStyles.title;
+  }
+  function partK(part){
+    var z = parseFloat(partStyle(part).size);
+    if (!isFinite(z) || z <= 0) z = 100;
+    return Math.max(0.5, Math.min(2, z / 100));
+  }
+  function pwidth(part, base){
+    return Math.min(base * Math.max(1, partK(part)), W - 120);
+  }
+  function partOffset(part){
+    var st = partStyle(part);
+    return [parseFloat(st.x) || 0, parseFloat(st.y) || 0];
+  }
+  function textOffset(part){ return partOffset(part); }
+  function partColor(part){
+    var c = partStyle(part).color;
+    return (c && c !== 'template') ? c : null;
+  }
+  function partInk(part, base){ return partColor(part) || base; }
+  function beginText(ctx, part){
     ctx.save();
-    var o = textOffset(key);
+    var o = partOffset(part);
     if (o[0] || o[1]) ctx.translate(o[0], o[1]);
   }
 
   /* ============================================================
-     글자 블록 히트박스 (글자 이동 모드에서 잡기)
+     글자 덩어리 히트박스 (글자 이동 모드에서 잡기)
      ============================================================ */
-  var HIT = { title: null, quote: null };
-  var HIT_PAD = 16;
+  var HIT = {};
+  var HIT_PAD = 14;
 
-  function clearHit(){
-    HIT.title = null;
-    HIT.quote = null;
-  }
-  function markHit(key, x, y, w, h){
-    var o = textOffset(key);
+  function clearHit(){ HIT = {}; }
+  function markHit(part, x, y, w, h){
+    var o = partOffset(part);
     var box = { x: x + o[0] - HIT_PAD, y: y + o[1] - HIT_PAD, w: w + HIT_PAD * 2, h: h + HIT_PAD * 2 };
-    var r = HIT[key];
-    if (!r){ HIT[key] = box; return; }
+    var r = HIT[part];
+    if (!r){ HIT[part] = box; return; }
     var x1 = Math.min(r.x, box.x), y1 = Math.min(r.y, box.y);
     var x2 = Math.max(r.x + r.w, box.x + box.w), y2 = Math.max(r.y + r.h, box.y + box.h);
-    HIT[key] = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+    HIT[part] = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
   }
-  function markLines(ctx, key, lines, x, firstBaseline, lh, align, pad){
+  function markLines(ctx, part, lines, x, firstBaseline, lh, align, pad){
     if (!lines || !lines.length) return;
     var w = 0, i;
     for (i = 0; i < lines.length; i++) w = Math.max(w, ctx.measureText(lines[i]).width);
@@ -2146,15 +2217,19 @@
     if (align === 'right') left = x - w;
     else if (align === 'center') left = x - w / 2;
     var p = pad == null ? 0 : pad;
-    markHit(key, left - p, firstBaseline - lh * 0.82 - p, w + p * 2, lh * lines.length + p * 2);
+    markHit(part, left - p, firstBaseline - lh * 0.82 - p, w + p * 2, lh * lines.length + p * 2);
   }
+  /* 겹쳤을 때는 작은 덩어리를 먼저 잡는다 — 배지·부제가 큰 제목 뒤에 묻히지 않게 */
   function hitAt(x, y){
-    var box, order = ['quote', 'title'];
-    for (var i = 0; i < order.length; i++){
-      box = HIT[order[i]];
-      if (box && x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) return order[i];
+    var best = null, bestArea = Infinity;
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      var b = HIT[TEXT_PARTS[i]];
+      if (!b) continue;
+      if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+      var area = b.w * b.h;
+      if (area < bestArea){ bestArea = area; best = TEXT_PARTS[i]; }
     }
-    return null;
+    return best;
   }
 
   /* ============================================================
@@ -2174,76 +2249,103 @@
   }
 
   /* 상단 헤더 — 도장명 × 날짜 · 얇은 선 · VOL */
-  function headerLine(ctx, color, y){
+  function headerLine(ctx, baseColor, y){
     var txt = String(state.header || '');
     var vol = String(state.vol || '');
     if (!txt && !vol) return;
+    var k = partK('header');
+    var color = partInk('header', baseColor);
+    beginText(ctx, 'header');
     ctx.save();
     ctx.fillStyle = color;
-    haloOn(ctx);
-    var size = 22, tw = 0;
+    haloOn(ctx, 'header');
+    var size = 22 * k, tw = 0, vw = 0;
+    var maxW = Math.min(610 * Math.max(1, k), W - 260);
     if (txt){
       setFont(ctx, '600', size, F.sans);
-      while (measureSpaced(ctx, txt, 2.6) > 610 && size > 11){
+      while (measureSpaced(ctx, txt, 2.6 * k) > maxW && size > 9){
         size -= 1;
         setFont(ctx, '600', size, F.sans);
       }
-      drawSpaced(ctx, txt, 72, y, 2.6, 'left');
-      tw = measureSpaced(ctx, txt, 2.6);
+      drawSpaced(ctx, txt, 72, y, 2.6 * k, 'left');
+      tw = measureSpaced(ctx, txt, 2.6 * k);
     }
-    var vw = 0;
     if (vol){
-      setFont(ctx, '700', 21, F.narrow);
-      vw = measureSpaced(ctx, vol, 3.6);
-      drawSpaced(ctx, vol, W - 72, y, 3.6, 'right');
+      setFont(ctx, '700', 21 * k, F.narrow);
+      vw = measureSpaced(ctx, vol, 3.6 * k);
+      drawSpaced(ctx, vol, W - 72, y, 3.6 * k, 'right');
+    }
+    if (state.mode === 'text'){
+      var hh = Math.max(20, 22 * k) * 1.7;
+      if (txt) markHit('header', 72, y - hh * 0.74, Math.max(tw, 30), hh);
+      if (vol) markHit('header', W - 72 - vw, y - hh * 0.74, vw, hh);
     }
     var lx0 = 72 + tw + (txt ? 24 : 0);
     var lx1 = W - 72 - vw - (vol ? 24 : 0);
     shadowOff(ctx);
     if (lx1 - lx0 > 24) ruleLine(ctx, lx0, lx1, y - 7, color, 0.5, 1);
     ctx.restore();
+    ctx.restore();
   }
 
-  function footerLine(ctx, color, y, align){
+  function footerLine(ctx, baseColor, y, align){
     var txt = String(state.footer || '');
     if (!txt) return;
+    var k = partK('footer');
+    beginText(ctx, 'footer');
     ctx.save();
-    ctx.fillStyle = color;
-    haloOn(ctx);
-    var size = 22;
+    ctx.fillStyle = partInk('footer', baseColor);
+    haloOn(ctx, 'footer');
+    var size = 22 * k;
     setFont(ctx, '500', size, F.sans);
-    while (measureSpaced(ctx, txt, 1.2) > 700 && size > 11){
+    var maxW = Math.min(700 * Math.max(1, k), W - 200);
+    while (measureSpaced(ctx, txt, 1.2 * k) > maxW && size > 9){
       size -= 1;
       setFont(ctx, '500', size, F.sans);
     }
     var x = align === 'right' ? W - 72 : (align === 'center' ? W / 2 : 72);
-    drawSpaced(ctx, txt, x, y, 1.2, align || 'left');
+    var tw = measureSpaced(ctx, txt, 1.2 * k);
+    drawSpaced(ctx, txt, x, y, 1.2 * k, align || 'left');
+    if (state.mode === 'text'){
+      var left = align === 'right' ? x - tw : (align === 'center' ? x - tw / 2 : x);
+      markHit('footer', left, y - size * 0.95, Math.max(tw, 30), size * 1.5);
+    }
+    ctx.restore();
     ctx.restore();
   }
 
   function copyrightLine(ctx, y){
     var t = String(state.copyright || '');
     if (!t) return;
+    var k = partK('footer');
+    beginText(ctx, 'footer');
     ctx.save();
-    setFont(ctx, '400', 16, F.sans);
-    ctx.fillStyle = INK.faint();
-    haloOn(ctx);
-    drawSpaced(ctx, t, W - 72, y || 1324, 0.5, 'right');
+    setFont(ctx, '400', 16 * k, F.sans);
+    ctx.fillStyle = partInk('footer', INK.faint());
+    haloOn(ctx, 'footer');
+    var yy = y || 1324;
+    drawSpaced(ctx, t, W - 72, yy, 0.5 * k, 'right');
+    if (state.mode === 'text'){
+      var tw = measureSpaced(ctx, t, 0.5 * k);
+      markHit('footer', W - 72 - tw, yy - 16 * k, tw, 16 * k * 1.5);
+    }
+    ctx.restore();
     ctx.restore();
   }
 
   /* 작은 배지/태그 (GROWTH) */
-  function tagBanner(ctx, text, x, y, color, fill, italic){
+  function tagBanner(ctx, text, x, y, color, fill, italic, k){
     if (!text) return;
+    k = k || 1;
     ctx.save();
-    setFont(ctx, italic ? 'italic 700' : '700', 26, italic ? F.bodoni : F.sans);
-    var tw = measureSpaced(ctx, text, 6);
-    var padX = 22, h = 46;
+    setFont(ctx, italic ? 'italic 700' : '700', 26 * k, italic ? F.bodoni : F.sans);
+    var tw = measureSpaced(ctx, text, 6 * k);
+    var padX = 22 * k, h = 46 * k;
     roundRectPath(ctx, x, y, tw + padX * 2, h, 2);
     ctx.fillStyle = fill;
     ctx.fill();
     ctx.fillStyle = color;
-    drawSpaced(ctx, text, x + padX, y + h / 2 + 9, 6, 'left');
+    drawSpaced(ctx, text, x + padX, y + h / 2 + 9 * k, 6 * k, 'left');
     ctx.restore();
   }
 
@@ -2258,68 +2360,69 @@
     headerLine(ctx, INK.soft(), 106);
 
     var tf = titleFam(F.serif);
-    var t = autoSize(ctx, s.title, tf, '900', 640, 156, 62, 2);
+    var t = autoSize(ctx, s.title, tf, '900', 640, 156, 62, 2, 'title');
     var lh = t.size * 1.04;
     var base = 296 + Math.max(0, t.size - t.baseSize);
 
-    ctx.save();
     beginText(ctx, 'title');
-    ctx.fillStyle = titleInk(INK.strong());
-    titleShadowOn(ctx, 22, 0.34);
+    ctx.fillStyle = partInk('title', INK.strong());
+    titleShadowOn(ctx, 22, 0.34, 'title');
     setFont(ctx, '900', t.size, tf);
     var tk = Math.max(1, t.size * 0.015);
     for (var i = 0; i < t.lines.length; i++) drawSpaced(ctx, t.lines[i], 72, base + i * lh, tk, 'left');
+    if (state.mode === 'text') markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
     ctx.restore();
-    if (state.mode === 'text'){
-      ctx.save();
-      setFont(ctx, '900', t.size, tf);
-      markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
-      ctx.restore();
-    }
 
-    var afterTitle = base + (t.lines.length - 1) * lh + t.size * 0.2;
-
-    ctx.save();
-    beginText(ctx, 'title');
+    /* 영문 · 배지 라벨 */
+    beginText(ctx, 'badge');
     if (s.label){
-      setFont(ctx, '700', 27, F.bodoni);
-      ctx.fillStyle = INK.mid();
-      drawSpaced(ctx, String(s.label).toUpperCase(), W - 72, 306, 8, 'right');
+      var bk = partK('badge');
+      var btxt = String(s.label).toUpperCase();
+      setFont(ctx, '700', 27 * bk, F.bodoni);
+      ctx.fillStyle = partInk('badge', INK.mid());
+      drawSpaced(ctx, btxt, W - 72, 306, 8 * bk, 'right');
+      var bw = measureSpaced(ctx, btxt, 8 * bk);
       ruleLine(ctx, W - 72 - 46, W - 72, 328, INK.gold(), 0.85, 2);
-      if (state.mode === 'text'){
-        var lw = measureSpaced(ctx, String(s.label).toUpperCase(), 8);
-        markHit('title', W - 72 - lw, 306 - 24, lw, 52);
-      }
-    }
-    if (s.subtitle){
-      setFont(ctx, '500', 26, subFam(F.sans));
-      ctx.fillStyle = INK.soft();
-      haloOn(ctx);
-      var sl = wrapLines(ctx, s.subtitle, 372).slice(0, 2);
-      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], W - 72, 382 + j * 38, 1.1, 'right');
-      if (state.mode === 'text') markLines(ctx, 'title', sl, W - 72, 382, 38, 'right', 4);
+      if (state.mode === 'text') markHit('badge', W - 72 - bw, 306 - 27 * bk, Math.max(bw, 30), 27 * bk * 1.6);
     }
     ctx.restore();
 
-    if (s.body){
-      ctx.save();
-      setFont(ctx, '400', 21, F.sans);
-      ctx.fillStyle = INK.faint();
-      haloOn(ctx);
-      var bl = wrapLines(ctx, s.body, 336).slice(0, 3);
-      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, 872 + b2 * 32, 0.4, 'right');
-      ctx.restore();
+    /* 부제 */
+    beginText(ctx, 'subtitle');
+    if (s.subtitle){
+      var sk = partK('subtitle'), ssize = 26 * sk, slh = 38 * sk;
+      setFont(ctx, '500', ssize, subFam(F.sans));
+      ctx.fillStyle = partInk('subtitle', INK.soft());
+      haloOn(ctx, 'subtitle');
+      var sl = wrapLines(ctx, s.subtitle, pwidth('subtitle', 372)).slice(0, 2);
+      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], W - 72, 382 + j * slh, 1.1, 'right');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', sl, W - 72, 382, slh, 'right', 4);
     }
+    ctx.restore();
 
-    ctx.save();
+    /* 본문 설명 */
+    beginText(ctx, 'body');
+    if (s.body){
+      var ok = partK('body'), osize = 21 * ok, olh = 32 * ok;
+      setFont(ctx, '400', osize, F.sans);
+      ctx.fillStyle = partInk('body', INK.faint());
+      haloOn(ctx, 'body');
+      var bl = wrapLines(ctx, s.body, pwidth('body', 336)).slice(0, 3);
+      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, 872 + b2 * olh, 0.4, 'right');
+      if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, 872, olh, 'right', 4);
+    }
+    ctx.restore();
+
+    /* 인용구 */
     beginText(ctx, 'quote');
     if (s.quote){
-      setFont(ctx, '400', 40, quoteFam(F.serif));
-      ctx.fillStyle = INK.strong();
-      var ql = wrapLines(ctx, '“' + s.quote + '”', 380);
-      var qlh = 54, total = ql.length * qlh, top = 1156 - total;
-      for (var k = 0; k < ql.length; k++) drawSpaced(ctx, ql[k], W - 72, top + 42 + k * qlh, 0.3, 'right');
-      if (state.mode === 'text') markLines(ctx, 'quote', ql, W - 72, top + 42, qlh, 'right', 4);
+      var qk = partK('quote'), qsize = 40 * qk, qlh = 54 * qk;
+      setFont(ctx, '400', qsize, quoteFam(F.serif));
+      ctx.fillStyle = partInk('quote', INK.strong());
+      var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 380));
+      var total = ql.length * qlh, top = 1156 - total;
+      for (var k2 = 0; k2 < ql.length; k2++) drawSpaced(ctx, ql[k2], W - 72, top + 42 * qk + k2 * qlh, 0.3, 'right');
+      if (state.mode === 'text') markLines(ctx, 'quote', ql, W - 72, top + 42 * qk, qlh, 'right', 4);
       ruleLine(ctx, W - 150, W - 72, 1188, INK.gold(), 0.9, 2);
     }
     ctx.restore();
@@ -2334,86 +2437,94 @@
     headerLine(ctx, INK.soft(), 106);
 
     if (s.label){
-      ctx.save();
-      tagBanner(ctx, String(s.label).toUpperCase(), 72, 186, '#F7F2E7', 'rgba(24,31,42,.92)', true);
+      var bk = partK('badge');
+      var btxt = String(s.label).toUpperCase();
+      var bcol = partColor('badge');
+      var bfill = (bcol && hexLum(bcol) < 0.45) ? 'rgba(247,242,231,.94)' : 'rgba(24,31,42,.92)';
+      beginText(ctx, 'badge');
+      tagBanner(ctx, btxt, 72, 186, partInk('badge', '#F7F2E7'), bfill, true, bk);
       if (state.mode === 'text'){
-        setFont(ctx, 'italic 700', 26, F.bodoni);
-        var bw = measureSpaced(ctx, String(s.label).toUpperCase(), 6) + 44;
-        markHit('title', 72, 186, bw, 46);
+        ctx.save();
+        setFont(ctx, 'italic 700', 26 * bk, F.bodoni);
+        var bw = measureSpaced(ctx, btxt, 6 * bk) + 44 * bk;
+        markHit('badge', 72, 186, Math.max(bw, 40), 46 * bk);
+        ctx.restore();
       }
       ctx.restore();
     }
 
     var tf = titleFam(F.serif);
-    var t = autoSize(ctx, s.title, tf, '900', 860, 148, 62, 2);
+    var t = autoSize(ctx, s.title, tf, '900', 860, 148, 62, 2, 'title');
     var lh = t.size * 1.04;
     var base = 412 + Math.max(0, t.size - t.baseSize);
 
-    ctx.save();
     beginText(ctx, 'title');
-    ctx.fillStyle = titleInk(INK.strong());
-    titleShadowOn(ctx, 20, 0.3);
+    ctx.fillStyle = partInk('title', INK.strong());
+    titleShadowOn(ctx, 20, 0.3, 'title');
     setFont(ctx, '900', t.size, tf);
     var tk = Math.max(1, t.size * 0.015);
     for (var i = 0; i < t.lines.length; i++) drawSpaced(ctx, t.lines[i], 72, base + i * lh, tk, 'left');
+    if (state.mode === 'text') markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
     ctx.restore();
-    if (state.mode === 'text'){
-      ctx.save();
-      setFont(ctx, '900', t.size, tf);
-      markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
-      ctx.restore();
-    }
 
     var under = base + (t.lines.length - 1) * lh;
 
-    ctx.save();
-    beginText(ctx, 'title');
+    beginText(ctx, 'subtitle');
     if (s.subtitle){
-      setFont(ctx, '500', 29, subFam(F.sans));
-      ctx.fillStyle = INK.soft();
-      var sl = wrapLines(ctx, s.subtitle, 540).slice(0, 2);
-      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 62 + j * 40, 1.2, 'left');
-      if (state.mode === 'text') markLines(ctx, 'title', sl, 72, under + 62, 40, 'left', 4);
+      var sk = partK('subtitle'), ssize = 29 * sk, slh = 40 * sk;
+      setFont(ctx, '500', ssize, subFam(F.sans));
+      ctx.fillStyle = partInk('subtitle', INK.soft());
+      var sl = wrapLines(ctx, s.subtitle, pwidth('subtitle', 540)).slice(0, 2);
+      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 62 + j * slh, 1.2, 'left');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', sl, 72, under + 62, slh, 'left', 4);
     }
     ctx.restore();
 
-    ctx.save();
     beginText(ctx, 'quote');
     if (s.quote){
-      setFont(ctx, '400', 40, quoteFam(F.serif));
-      ctx.fillStyle = INK.strong();
-      var ql = wrapLines(ctx, '“' + s.quote + '”', 400);
-      var qlh = 54, top = 470;
-      for (var k = 0; k < ql.length; k++) drawSpaced(ctx, ql[k], W - 72, top + k * qlh, 0.3, 'right');
+      var qk = partK('quote'), qsize = 40 * qk, qlh = 54 * qk, top = 470;
+      setFont(ctx, '400', qsize, quoteFam(F.serif));
+      ctx.fillStyle = partInk('quote', INK.strong());
+      var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 400));
+      for (var k2 = 0; k2 < ql.length; k2++) drawSpaced(ctx, ql[k2], W - 72, top + k2 * qlh, 0.3, 'right');
       if (state.mode === 'text') markLines(ctx, 'quote', ql, W - 72, top, qlh, 'right', 4);
       var ruleY = top + ql.length * qlh + 12;
       ruleLine(ctx, W - 420, W - 72, ruleY, INK.mid(), 0.55, 1);
     }
+    ctx.restore();
+
+    beginText(ctx, 'body');
     if (s.body){
-      setFont(ctx, '400', 22, F.sans);
-      ctx.fillStyle = INK.faint();
-      haloOn(ctx);
-      var bl = wrapLines(ctx, s.body, 380).slice(0, 5);
+      var ok = partK('body'), osize = 22 * ok, olh = 34 * ok;
+      setFont(ctx, '400', osize, F.sans);
+      ctx.fillStyle = partInk('body', INK.faint());
+      haloOn(ctx, 'body');
+      var bl = wrapLines(ctx, s.body, pwidth('body', 380)).slice(0, 5);
       var by = 470 + 3 * 54 + 58;
-      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * 34, 0.3, 'right');
+      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * olh, 0.3, 'right');
+      if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, by, olh, 'right', 4);
     }
     ctx.restore();
 
     if (s.footer){
+      var fk = partK('footer');
+      beginText(ctx, 'footer');
       ctx.save();
-      setFont(ctx, '500', 26, F.sans);
-      ctx.fillStyle = INK.soft();
+      setFont(ctx, '500', 26 * fk, F.sans);
+      ctx.fillStyle = partInk('footer', INK.soft());
       var ft = String(s.footer);
-      var fs = 26;
-      var fw = measureSpaced(ctx, ft, 2);
-      while (fw > 560 && fs > 14){
+      var fs = 26 * fk;
+      var fw = measureSpaced(ctx, ft, 2 * fk);
+      while (fw > 560 * Math.max(1, fk) && fs > 11){
         fs -= 1;
         setFont(ctx, '500', fs, F.sans);
-        fw = measureSpaced(ctx, ft, 2);
+        fw = measureSpaced(ctx, ft, 2 * fk);
       }
-      drawSpaced(ctx, ft, W / 2, 1262, 2, 'center');
+      drawSpaced(ctx, ft, W / 2, 1262, 2 * fk, 'center');
       ruleLine(ctx, W / 2 - fw / 2 - 96, W / 2 - fw / 2 - 22, 1254, INK.mid(), 0.6, 1);
       ruleLine(ctx, W / 2 + fw / 2 + 22, W / 2 + fw / 2 + 96, 1254, INK.mid(), 0.6, 1);
+      if (state.mode === 'text') markHit('footer', W / 2 - fw / 2, 1262 - fs, Math.max(fw, 30), fs * 1.5);
+      ctx.restore();
       ctx.restore();
     }
     copyrightLine(ctx, 1326);
@@ -2425,32 +2536,27 @@
     headerLine(ctx, INK.soft(), 100);
 
     if (s.label){
-      ctx.save();
       var big = String(s.label).toUpperCase();
-      var bt = autoSize(ctx, big, F.bodoni, '700', 936, 248, 76, 1);
+      var bt = autoSize(ctx, big, F.bodoni, '700', 936, 248, 76, 1, 'badge');
+      beginText(ctx, 'badge');
       setFont(ctx, '700', bt.size, F.bodoni);
-      ctx.fillStyle = titleInk(INK.strong());
-      titleShadowOn(ctx, 30, 0.45);
+      ctx.fillStyle = partInk('badge', INK.strong());
+      titleShadowOn(ctx, 30, 0.45, 'badge');
       ctx.fillText(bt.lines[0], 68, 344);
+      if (state.mode === 'text') markLines(ctx, 'badge', [bt.lines[0]], 68, 344, bt.size, 'left', 6);
       ctx.restore();
-      if (state.mode === 'text'){
-        ctx.save();
-        setFont(ctx, '700', bt.size, F.bodoni);
-        markLines(ctx, 'title', [bt.lines[0]], 68, 344, bt.size, 'left', 6);
-        ctx.restore();
-      }
     }
 
     if (s.title){
-      ctx.save();
-      beginText(ctx, 'title');
       var tf = titleFam(F.serif);
-      var tt = autoSize(ctx, s.title, tf, '900', 560, 84, 48, 2);
-      setFont(ctx, '900', tt.size, tf);
-      ctx.fillStyle = titleInk(INK.strong());
-      titleShadowOn(ctx, 22, 0.4);
+      var tt = autoSize(ctx, s.title, tf, '900', 560, 84, 48, 2, 'title');
       var tlh = tt.size * 1.06;
-      var ttBase = 470 + Math.max(0, tt.size - tt.baseSize);   /* 커져도 위로 넘치지 않게 */
+      var ttBase = 470 + Math.max(0, tt.size - tt.baseSize);
+
+      beginText(ctx, 'title');
+      setFont(ctx, '900', tt.size, tf);
+      ctx.fillStyle = partInk('title', INK.strong());
+      titleShadowOn(ctx, 22, 0.4, 'title');
       for (var i = 0; i < tt.lines.length; i++) drawSpaced(ctx, tt.lines[i], W - 72, ttBase + i * tlh, 1, 'right');
       var widest = 0;
       for (var m = 0; m < tt.lines.length; m++) widest = Math.max(widest, ctx.measureText(tt.lines[m]).width);
@@ -2458,39 +2564,42 @@
       if (state.mode === 'text') markLines(ctx, 'title', tt.lines, W - 72, ttBase, tlh, 'right', 6);
       ctx.restore();
 
-      ctx.save(); beginText(ctx, 'title');
+      beginText(ctx, 'subtitle');
       if (s.subtitle){
-        setFont(ctx, '500', 27, subFam(F.sans));
-        ctx.fillStyle = INK.soft();
-        haloOn(ctx);
-        var sl = wrapLines(ctx, s.subtitle, 560).slice(0, 2);
+        var sk = partK('subtitle'), ssize = 27 * sk, slh = 38 * sk;
+        setFont(ctx, '500', ssize, subFam(F.sans));
+        ctx.fillStyle = partInk('subtitle', INK.soft());
+        haloOn(ctx, 'subtitle');
+        var sl = wrapLines(ctx, s.subtitle, pwidth('subtitle', 560)).slice(0, 2);
         var sBase = ttBase + (tt.lines.length - 1) * tlh + 58;
-        for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], W - 72, sBase + j * 38, 1, 'right');
-        if (state.mode === 'text') markLines(ctx, 'title', sl, W - 72, sBase, 38, 'right', 4);
+        for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], W - 72, sBase + j * slh, 1, 'right');
+        if (state.mode === 'text') markLines(ctx, 'subtitle', sl, W - 72, sBase, slh, 'right', 4);
       }
       ctx.restore();
 
-      ctx.save();
+      beginText(ctx, 'body');
       if (s.body){
-        setFont(ctx, '400', 22, F.sans);
-        ctx.fillStyle = INK.faint();
-        haloOn(ctx);
-        var bl = wrapLines(ctx, s.body, 470).slice(0, 3);
+        var ok = partK('body'), osize = 22 * ok, olh = 32 * ok;
+        setFont(ctx, '400', osize, F.sans);
+        ctx.fillStyle = partInk('body', INK.faint());
+        haloOn(ctx, 'body');
+        var bl = wrapLines(ctx, s.body, pwidth('body', 470)).slice(0, 3);
         var by = ttBase + (tt.lines.length - 1) * tlh + (s.subtitle ? 118 : 66);
-        for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * 32, 0.3, 'right');
+        for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * olh, 0.3, 'right');
+        if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, by, olh, 'right', 4);
       }
       ctx.restore();
     }
 
-    ctx.save();
     beginText(ctx, 'quote');
     if (s.quote){
-      setFont(ctx, '400', 42, quoteFam(F.serif));
-      ctx.fillStyle = INK.soft();
-      var ql = wrapLines(ctx, '“' + s.quote + '”', 620);
-      var qlh = 56, total = ql.length * qlh, top = 1108 - total;
-      for (var k = 0; k < ql.length; k++) drawSpaced(ctx, ql[k], 72, top + 46 + k * qlh, 0.3, 'left');
-      if (state.mode === 'text') markLines(ctx, 'quote', ql, 72, top + 46, qlh, 'left', 4);
+      var qk = partK('quote'), qsize = 42 * qk, qlh = 56 * qk;
+      setFont(ctx, '400', qsize, quoteFam(F.serif));
+      ctx.fillStyle = partInk('quote', INK.soft());
+      var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 620));
+      var total = ql.length * qlh, top = 1108 - total;
+      for (var k2 = 0; k2 < ql.length; k2++) drawSpaced(ctx, ql[k2], 72, top + 46 * qk + k2 * qlh, 0.3, 'left');
+      if (state.mode === 'text') markLines(ctx, 'quote', ql, 72, top + 46 * qk, qlh, 'left', 4);
       ruleLine(ctx, 72, 372, 1130, INK.gold(), 0.85, 1);
     }
     ctx.restore();
@@ -2504,23 +2613,27 @@
     drawFrame(ctx);
     headerLine(ctx, INK.soft(), 100);
 
+    beginText(ctx, 'badge');
     if (s.label){
-      ctx.save();
-      setFont(ctx, '700', 23, F.sans);
-      ctx.fillStyle = INK.gold();
-      drawSpaced(ctx, String(s.label).toUpperCase(), 72, 176, 7, 'left');
-      ctx.restore();
+      setFont(ctx, '700', 23 * partK('badge'), F.sans);
+      ctx.fillStyle = partInk('badge', INK.gold());
+      var btxt = String(s.label).toUpperCase();
+      drawSpaced(ctx, btxt, 72, 176, 7 * partK('badge'), 'left');
+      if (state.mode === 'text'){
+        var bw = measureSpaced(ctx, btxt, 7 * partK('badge'));
+        markHit('badge', 72, 176 - 23 * partK('badge'), Math.max(bw, 30), 23 * partK('badge') * 1.6);
+      }
     }
+    ctx.restore();
 
     var tf = titleFam(F.black);
-    var t = autoSize(ctx, s.title, tf, '400', 930, 200, 64, 2);
+    var t = autoSize(ctx, s.title, tf, '400', 930, 200, 64, 2, 'title');
     var lh = t.size * 1.02;
     var base = 402 + Math.max(0, t.size - t.baseSize);
 
-    ctx.save();
     beginText(ctx, 'title');
-    ctx.fillStyle = titleInk(INK.strong());
-    titleShadowOn(ctx, 26, 0.4);
+    ctx.fillStyle = partInk('title', INK.strong());
+    titleShadowOn(ctx, 26, 0.4, 'title');
     setFont(ctx, '400', t.size, tf);
     var extra = 0;
     if (t.lines.length === 1 && s.title && s.title.length < 7){
@@ -2531,53 +2644,47 @@
       if (extra > 0) drawSpaced(ctx, t.lines[i], 72, base + i * lh, extra, 'left');
       else ctx.fillText(t.lines[i], 72, base + i * lh);
     }
+    if (state.mode === 'text') markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
     ctx.restore();
-    if (state.mode === 'text'){
-      ctx.save();
-      setFont(ctx, '400', t.size, tf);
-      markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
-      ctx.restore();
-    }
 
     var afterTitle = base + (t.lines.length - 1) * lh + t.size * 0.18;
 
-    ctx.save();
-    beginText(ctx, 'title');
+    beginText(ctx, 'subtitle');
     if (s.subtitle){
-      setFont(ctx, '500', 30, subFam(F.sans));
-      ctx.fillStyle = INK.soft();
-      haloOn(ctx);
-      drawSpaced(ctx, s.subtitle, 74, afterTitle + 52, 1.4, 'left');
-      if (state.mode === 'text'){
-        setFont(ctx, '500', 30, subFam(F.sans));
-        markLines(ctx, 'title', [s.subtitle], 74, afterTitle + 52, 44, 'left', 4);
-      }
+      var sk = partK('subtitle'), ssize = 30 * sk, slh = 44 * sk;
+      setFont(ctx, '500', ssize, subFam(F.sans));
+      ctx.fillStyle = partInk('subtitle', INK.soft());
+      haloOn(ctx, 'subtitle');
+      drawSpaced(ctx, s.subtitle, 74, afterTitle + 52 * sk, 1.4, 'left');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', [s.subtitle], 74, afterTitle + 52 * sk, slh, 'left', 4);
     }
     ctx.restore();
 
+    beginText(ctx, 'body');
     if (s.body){
-      ctx.save();
-      setFont(ctx, '400', 25, F.sans);
-      ctx.fillStyle = INK.soft();
-      haloOn(ctx);
-      var bl = wrapLines(ctx, s.body, 350).slice(0, 5);
+      var ok = partK('body'), osize = 25 * ok, olh = 42 * ok;
+      setFont(ctx, '400', osize, F.sans);
+      ctx.fillStyle = partInk('body', INK.soft());
+      haloOn(ctx, 'body');
+      var bl = wrapLines(ctx, s.body, pwidth('body', 350)).slice(0, 5);
       var by = 560;
-      var widest = 0;
-      for (var m = 0; m < bl.length; m++) widest = Math.max(widest, ctx.measureText(bl[m]).width);
-      ruleLine(ctx, W - 72 - widest - 26, W - 72 - widest - 24, by - 6, INK.gold(), 0.8, bl.length * 42 + 10);
-      for (var j = 0; j < bl.length; j++) drawSpaced(ctx, bl[j], W - 72, by + 30 + j * 42, 0.4, 'right');
-      ctx.restore();
+      var widest2 = 0;
+      for (var m = 0; m < bl.length; m++) widest2 = Math.max(widest2, ctx.measureText(bl[m]).width);
+      ruleLine(ctx, W - 72 - widest2 - 26, W - 72 - widest2 - 24, by - 6, INK.gold(), 0.8, bl.length * 42 * ok + 10);
+      for (var j = 0; j < bl.length; j++) drawSpaced(ctx, bl[j], W - 72, by + 30 * ok + j * olh, 0.4, 'right');
+      if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, by + 30 * ok, olh, 'right', 4);
     }
+    ctx.restore();
 
-    ctx.save();
     beginText(ctx, 'quote');
     if (s.quote){
-      setFont(ctx, '400', 44, quoteFam(F.dohyeon));
-      ctx.fillStyle = titleInk(INK.gold());
-      var ql = wrapLines(ctx, '“' + s.quote + '”', 660);
-      var qlh = 58, total = ql.length * qlh, top = 1128 - total;
-      for (var k = 0; k < ql.length; k++) ctx.fillText(ql[k], 72, top + 46 + k * qlh);
-      if (state.mode === 'text') markLines(ctx, 'quote', ql, 72, top + 46, qlh, 'left', 4);
+      var qk = partK('quote'), qsize = 44 * qk, qlh = 58 * qk;
+      setFont(ctx, '400', qsize, quoteFam(F.dohyeon));
+      ctx.fillStyle = partInk('quote', INK.gold());
+      var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 660));
+      var total = ql.length * qlh, top = 1128 - total;
+      for (var k2 = 0; k2 < ql.length; k2++) ctx.fillText(ql[k2], 72, top + 46 * qk + k2 * qlh);
+      if (state.mode === 'text') markLines(ctx, 'quote', ql, 72, top + 46 * qk, qlh, 'left', 4);
       ruleLine(ctx, 72, 372, 1152, INK.mid(), 0.75, 2);
     }
     ctx.restore();
@@ -2592,19 +2699,14 @@
     headerLine(ctx, INK.soft(), 100);
 
     if (s.label){
-      ctx.save();
       var big = String(s.label).toUpperCase();
-      var bt = autoSize(ctx, big, F.bodoni, '700', 950, 232, 78, 1);
+      var bt = autoSize(ctx, big, F.bodoni, '700', 950, 232, 78, 1, 'badge');
+      beginText(ctx, 'badge');
       setFont(ctx, '700', bt.size, F.bodoni);
-      ctx.fillStyle = titleInk(INK.strong());
+      ctx.fillStyle = partInk('badge', INK.strong());
       ctx.fillText(bt.lines[0], 62, 330);
+      if (state.mode === 'text') markLines(ctx, 'badge', [bt.lines[0]], 62, 330, bt.size, 'left', 6);
       ctx.restore();
-      if (state.mode === 'text'){
-        ctx.save();
-        setFont(ctx, '700', bt.size, F.bodoni);
-        markLines(ctx, 'title', [bt.lines[0]], 62, 330, bt.size, 'left', 6);
-        ctx.restore();
-      }
     }
 
     var kicker = 'TAEKWONDO MAGAZINE';
@@ -2618,69 +2720,72 @@
     ctx.restore();
 
     var tf = titleFam(F.serif);
-    var t = autoSize(ctx, s.title, tf, '900', 880, 124, 56, 2);
+    var t = autoSize(ctx, s.title, tf, '900', 880, 124, 56, 2, 'title');
     var lh = t.size * 1.06;
     var base = 520 + Math.max(0, t.size - t.baseSize);
 
-    ctx.save();
     beginText(ctx, 'title');
-    ctx.fillStyle = titleInk(INK.strong());
+    ctx.fillStyle = partInk('title', INK.strong());
     setFont(ctx, '900', t.size, tf);
     ctx.textAlign = 'center';
     for (var i = 0; i < t.lines.length; i++) ctx.fillText(t.lines[i], W / 2, base + i * lh);
+    if (state.mode === 'text') markLines(ctx, 'title', t.lines, W / 2, base, lh, 'center', 6);
     ctx.restore();
-    if (state.mode === 'text'){
-      ctx.save();
-      setFont(ctx, '900', t.size, tf);
-      markLines(ctx, 'title', t.lines, W / 2, base, lh, 'center', 6);
-      ctx.restore();
-    }
 
-    ctx.save();
-    beginText(ctx, 'title');
+    beginText(ctx, 'subtitle');
     if (s.subtitle){
-      setFont(ctx, '500', 29, subFam(F.sans));
-      ctx.fillStyle = INK.soft();
-      drawSpaced(ctx, s.subtitle, W / 2, base + (t.lines.length - 1) * lh + 58, 2, 'center');
-      if (state.mode === 'text') markLines(ctx, 'title', [s.subtitle], W / 2, base + (t.lines.length - 1) * lh + 58, 44, 'center', 4);
+      var sk = partK('subtitle'), ssize = 29 * sk, slh = 44 * sk;
+      setFont(ctx, '500', ssize, subFam(F.sans));
+      ctx.fillStyle = partInk('subtitle', INK.soft());
+      var sBase = base + (t.lines.length - 1) * lh + 58;
+      drawSpaced(ctx, s.subtitle, W / 2, sBase, 2, 'center');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', [s.subtitle], W / 2, sBase, slh, 'center', 4);
     }
     ctx.restore();
 
-    ctx.save();
     beginText(ctx, 'quote');
     if (s.quote){
-      setFont(ctx, '400', 34, quoteFam(F.serif));
-      ctx.fillStyle = INK.strong();
-      var ql = wrapLines(ctx, '“' + s.quote + '”', 340).slice(0, 3);
-      var qlh = 48, top = 880;
-      for (var k = 0; k < ql.length; k++) drawSpaced(ctx, ql[k], W - 72, top + k * qlh, 0.3, 'right');
+      var qk = partK('quote'), qsize = 34 * qk, qlh = 48 * qk, top = 880;
+      setFont(ctx, '400', qsize, quoteFam(F.serif));
+      ctx.fillStyle = partInk('quote', INK.strong());
+      var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 340)).slice(0, 3);
+      for (var k2 = 0; k2 < ql.length; k2++) drawSpaced(ctx, ql[k2], W - 72, top + k2 * qlh, 0.3, 'right');
       if (state.mode === 'text') markLines(ctx, 'quote', ql, W - 72, top, qlh, 'right', 4);
       ruleLine(ctx, W - 396, W - 72, top + ql.length * qlh + 8, INK.mid(), 0.5, 1);
     }
+    ctx.restore();
+
+    beginText(ctx, 'body');
     if (s.body){
-      setFont(ctx, '400', 22, F.sans);
-      ctx.fillStyle = INK.faint();
-      haloOn(ctx);
-      var bl = wrapLines(ctx, s.body, 350).slice(0, 4);
+      var ok = partK('body'), osize = 22 * ok, olh = 32 * ok;
+      setFont(ctx, '400', osize, F.sans);
+      ctx.fillStyle = partInk('body', INK.faint());
+      haloOn(ctx, 'body');
+      var bl = wrapLines(ctx, s.body, pwidth('body', 350)).slice(0, 4);
       var by = 880 + 3 * 48 + 52;
-      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * 32, 0.3, 'right');
+      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * olh, 0.3, 'right');
+      if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, by, olh, 'right', 4);
     }
     ctx.restore();
 
     if (s.footer){
+      var fk = partK('footer');
+      beginText(ctx, 'footer');
       ctx.save();
-      setFont(ctx, '500', 30, F.sans);
-      ctx.fillStyle = INK.strong();
+      setFont(ctx, '500', 30 * fk, F.sans);
+      ctx.fillStyle = partInk('footer', INK.strong());
       var ft = String(s.footer);
-      var fs2 = 30;
-      var fw = measureSpaced(ctx, ft, 1.5);
-      while (fw > 470 && fs2 > 15){
+      var fs2 = 30 * fk;
+      var fw = measureSpaced(ctx, ft, 1.5 * fk);
+      while (fw > 470 * Math.max(1, fk) && fs2 > 12){
         fs2 -= 1;
         setFont(ctx, '500', fs2, F.sans);
-        fw = measureSpaced(ctx, ft, 1.5);
+        fw = measureSpaced(ctx, ft, 1.5 * fk);
       }
-      drawSpaced(ctx, ft, 72, 1246, 1.5, 'left');
+      drawSpaced(ctx, ft, 72, 1246, 1.5 * fk, 'left');
       ruleLine(ctx, 72 + fw + 26, Math.min(W - 300, 72 + fw + 320), 1238, INK.mid(), 0.55, 1);
+      if (state.mode === 'text') markHit('footer', 72, 1246 - fs2, Math.max(fw, 30), fs2 * 1.5);
+      ctx.restore();
       ctx.restore();
     }
     copyrightLine(ctx, 1324);
@@ -2691,67 +2796,68 @@
     drawFrame(ctx);
     headerLine(ctx, INK.soft(), 104);
 
+    beginText(ctx, 'badge');
     if (s.label){
-      ctx.save();
-      setFont(ctx, '700', 27, F.bodoni);
-      ctx.fillStyle = INK.gold();
-      drawSpaced(ctx, String(s.label).toUpperCase(), 72, 196, 8, 'left');
-      ctx.restore();
+      var bk = partK('badge');
+      setFont(ctx, '700', 27 * bk, F.bodoni);
+      ctx.fillStyle = partInk('badge', INK.gold());
+      var btxt = String(s.label).toUpperCase();
+      drawSpaced(ctx, btxt, 72, 196, 8 * bk, 'left');
+      if (state.mode === 'text'){
+        var bw = measureSpaced(ctx, btxt, 8 * bk);
+        markHit('badge', 72, 196 - 27 * bk, Math.max(bw, 30), 27 * bk * 1.6);
+      }
     }
+    ctx.restore();
 
     var tf = titleFam(F.serif);
-    var t = autoSize(ctx, s.title, tf, '900', 600, 154, 62, 2);
+    var t = autoSize(ctx, s.title, tf, '900', 600, 154, 62, 2, 'title');
     var lh = t.size * 1.03;
     var base = 372 + Math.max(0, t.size - t.baseSize);
 
-    ctx.save();
     beginText(ctx, 'title');
-    ctx.fillStyle = titleInk(INK.strong());
-    titleShadowOn(ctx, 26, 0.45);
+    ctx.fillStyle = partInk('title', INK.strong());
+    titleShadowOn(ctx, 26, 0.45, 'title');
     setFont(ctx, '900', t.size, tf);
     var tk = Math.max(1, t.size * 0.015);
     for (var i = 0; i < t.lines.length; i++) drawSpaced(ctx, t.lines[i], 72, base + i * lh, tk, 'left');
+    if (state.mode === 'text') markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
     ctx.restore();
-    if (state.mode === 'text'){
-      ctx.save();
-      setFont(ctx, '900', t.size, tf);
-      markLines(ctx, 'title', t.lines, 72, base, lh, 'left', 6);
-      ctx.restore();
-    }
 
     var under = base + (t.lines.length - 1) * lh;
 
-    ctx.save();
-    beginText(ctx, 'title');
+    beginText(ctx, 'subtitle');
     if (s.subtitle){
-      setFont(ctx, '500', 27, subFam(F.sans));
-      ctx.fillStyle = INK.soft();
-      var sl = wrapLines(ctx, s.subtitle, 520).slice(0, 2);
-      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 62 + j * 38, 1.2, 'left');
-      if (state.mode === 'text') markLines(ctx, 'title', sl, 72, under + 62, 38, 'left', 4);
-      under = under + 62 + sl.length * 38;
+      var sk = partK('subtitle'), ssize = 27 * sk, slh = 38 * sk;
+      setFont(ctx, '500', ssize, subFam(F.sans));
+      ctx.fillStyle = partInk('subtitle', INK.soft());
+      var sl = wrapLines(ctx, s.subtitle, pwidth('subtitle', 520)).slice(0, 2);
+      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 62 + j * slh, 1.2, 'left');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', sl, 72, under + 62, slh, 'left', 4);
+      under = under + 62 + sl.length * slh;
     }
     ctx.restore();
 
+    beginText(ctx, 'body');
     if (s.body){
-      ctx.save();
+      var ok = partK('body'), osize = 21 * ok, olh = 32 * ok;
       ruleLine(ctx, 72, 186, under + 36, INK.gold(), 0.8, 2);
-      setFont(ctx, '400', 21, F.sans);
-      ctx.fillStyle = INK.mid();
-      haloOn(ctx);
-      var bl = wrapLines(ctx, s.body, 470).slice(0, 4);
-      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], 72, under + 100 + b2 * 32, 0.3, 'left');
-      ctx.restore();
+      setFont(ctx, '400', osize, F.sans);
+      ctx.fillStyle = partInk('body', INK.mid());
+      haloOn(ctx, 'body');
+      var bl = wrapLines(ctx, s.body, pwidth('body', 470)).slice(0, 4);
+      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], 72, under + 100 + b2 * olh, 0.3, 'left');
+      if (state.mode === 'text') markLines(ctx, 'body', bl, 72, under + 100, olh, 'left', 4);
     }
+    ctx.restore();
 
-    ctx.save();
     beginText(ctx, 'quote');
     if (s.quote){
-      setFont(ctx, '400', 36, quoteFam(F.serif));
-      ctx.fillStyle = INK.soft();
-      var ql = wrapLines(ctx, '“' + s.quote + '”', 360);
-      var qlh = 52, top = 380;
-      for (var k = 0; k < ql.length; k++) drawSpaced(ctx, ql[k], W - 72, top + k * qlh, 0.3, 'right');
+      var qk = partK('quote'), qsize = 36 * qk, qlh = 52 * qk, top = 380;
+      setFont(ctx, '400', qsize, quoteFam(F.serif));
+      ctx.fillStyle = partInk('quote', INK.soft());
+      var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 360));
+      for (var k2 = 0; k2 < ql.length; k2++) drawSpaced(ctx, ql[k2], W - 72, top + k2 * qlh, 0.3, 'right');
       if (state.mode === 'text') markLines(ctx, 'quote', ql, W - 72, top, qlh, 'right', 4);
       ruleLine(ctx, W - 160, W - 72, top + ql.length * qlh + 10, INK.gold(), 0.85, 2);
     }
@@ -2913,22 +3019,22 @@
 
   /* 글자 이동 모드에서만 보이는 점선 테두리 — 저장한 PNG에는 들어가지 않는다 */
   function drawTextOverlay(ctx){
-    var keys = ['title', 'quote'];
     ctx.save();
     ctx.setLineDash([13, 10]);
     ctx.lineWidth = 3;
-    for (var i = 0; i < keys.length; i++){
-      var b = HIT[keys[i]];
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      var part = TEXT_PARTS[i];
+      var b = HIT[part];
       if (!b) continue;
-      var on = state.text.target === keys[i];
+      var on = state.text.target === part;
       ctx.shadowColor = 'rgba(0,0,0,.55)';
       ctx.shadowBlur = 5;
-      ctx.strokeStyle = on ? 'rgba(203,168,91,.98)' : 'rgba(255,255,255,.7)';
+      ctx.strokeStyle = on ? 'rgba(203,168,91,.98)' : 'rgba(255,255,255,.66)';
       ctx.strokeRect(b.x, b.y, b.w, b.h);
       ctx.shadowBlur = 0;
       if (on){
         ctx.setLineDash([]);
-        var label = keys[i] === 'quote' ? '인용구' : '제목';
+        var label = PART_LABEL[part] || part;
         setFont(ctx, '700', 20, F.sans);
         var tw = ctx.measureText(label).width + 22;
         roundRectPath(ctx, b.x, b.y - 34, tw, 28, 6);
@@ -3226,67 +3332,61 @@
   bindFocusRange('fsQ', 'soft');
 
   /* ============================================================
-     글자 블록 이동 (제목 · 인용구)
+     글자 덩어리 이동 — 일곱 문구를 하나씩 잡아 옮긴다
      ============================================================ */
-  /* 이동 범위 — 1080×1350 캔버스 어디로든 옮길 수 있게 넓게 잡는다.
-     글자 블록은 템플릿마다 시작 자리가 달라서(제목 왼쪽 62~72 · 오른쪽 정렬 1008 · 가운데 540,
-     제목 높이 296~520 · 인용구 380~1156), 좌우 ±900 · 위아래 ±1000 이면
-     블록을 캔버스 왼쪽·오른쪽·위·아래 끝까지 자유롭게 옮길 수 있다. */
-  var TEXT_X_MIN = -900, TEXT_X_MAX = 900;
-  var TEXT_Y_MIN = -1000, TEXT_Y_MAX = 1000;
-
   function textClamp(v, min, max){
     v = parseFloat(v);
     if (!isFinite(v)) v = 0;
     return Math.max(min, Math.min(max, Math.round(v)));
   }
+  function currentPart(){
+    return (TEXT_PARTS.indexOf(state.text.target) >= 0) ? state.text.target : 'title';
+  }
   function textCurrent(){
-    var t = state.text;
-    return t.target === 'quote' ? { x: t.qx, y: t.qy } : { x: t.tx, y: t.ty };
+    var st = partStyle(currentPart());
+    return { x: parseFloat(st.x) || 0, y: parseFloat(st.y) || 0 };
   }
   function syncTextUI(){
-    var q = state.text.target === 'quote';
     var cur = textCurrent();
-    var tb = $('textTargetTitle'), qb = $('textTargetQuote');
-    if (tb) tb.setAttribute('aria-pressed', q ? 'false' : 'true');
-    if (qb) qb.setAttribute('aria-pressed', q ? 'true' : 'false');
-    if ($('textTargetVal')) $('textTargetVal').textContent = q ? '인용구' : '제목';
     if ($('textX')) $('textX').value = String(cur.x);
     if ($('textY')) $('textY').value = String(cur.y);
     if ($('textXVal')) $('textXVal').textContent = String(cur.x);
     if ($('textYVal')) $('textYVal').textContent = String(cur.y);
   }
   function setTextOffset(x, y, silent){
-    var t = state.text;
-    x = textClamp(x, TEXT_X_MIN, TEXT_X_MAX); y = textClamp(y, TEXT_Y_MIN, TEXT_Y_MAX);
-    if (t.target === 'quote'){ t.qx = x; t.qy = y; }
-    else { t.tx = x; t.ty = y; }
+    var st = partStyle(currentPart());
+    st.x = textClamp(x, TEXT_X_MIN, TEXT_X_MAX);
+    st.y = textClamp(y, TEXT_Y_MIN, TEXT_Y_MAX);
     syncTextUI();
     render();
     if (!silent) saveSoon();
   }
   function resetTextOffsets(silent){
-    state.text.tx = 0; state.text.ty = 0; state.text.qx = 0; state.text.qy = 0;
+    ensureTextStyles();
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      state.textStyles[TEXT_PARTS[i]].x = 0;
+      state.textStyles[TEXT_PARTS[i]].y = 0;
+    }
     syncTextUI();
     render();
     if (!silent) saveSoon();
   }
-  $('textTargetTitle').addEventListener('click', function(){ state.text.target = 'title'; syncTextUI(); render(); });
-  $('textTargetQuote').addEventListener('click', function(){ state.text.target = 'quote'; syncTextUI(); render(); });
   $('textX').addEventListener('input', function(){ setTextOffset(this.value, textCurrent().y); });
   $('textY').addEventListener('input', function(){ setTextOffset(textCurrent().x, this.value); });
-  $('textReset').addEventListener('click', function(){ resetTextOffsets(false); toast('글자 위치를 초기화했어요'); });
+  $('textReset').addEventListener('click', function(){ resetTextOffsets(false); toast('글자 위치를 모두 초기화했어요'); });
   $('moveTitleBtn').addEventListener('click', function(){
     state.text.target = 'title';
     setMode('text');
-    syncTextUI(); render();
+    syncTextStyleUI();
+    render();
   });
   $('moveQuoteBtn').addEventListener('click', function(){
     state.text.target = 'quote';
     setMode('text');
-    syncTextUI(); render();
+    syncTextStyleUI();
+    render();
   });
-  $('moveResetBtn').addEventListener('click', function(){ resetTextOffsets(false); toast('글자 위치를 초기화했어요'); });
+  $('moveResetBtn').addEventListener('click', function(){ resetTextOffsets(false); toast('글자 위치를 모두 초기화했어요'); });
 
   /* 텍스트 필드 */
   var fields = document.querySelectorAll('[data-key]');
@@ -3736,49 +3836,19 @@
     }
   }
 
-  /* 제목 글씨 크기 슬라이더 */
-  function syncTitleScale(){
-    var el = $('titleScale'), lab = $('titleScaleVal');
-    if (!el) return;
-    var pct = Math.round(titleScaleK() * 100);
-    el.value = String(pct);
-    if (lab) lab.textContent = pct + '%';
-  }
-  (function(){
-    var el = $('titleScale');
-    if (el) el.addEventListener('input', function(){
-      var k = parseFloat(this.value) / 100;
-      state.titleScale = Math.round(Math.max(0.6, Math.min(1.6, k)) * 100) / 100;
-      syncTitleScale(); render(); saveSoon();
-    });
-    var reset = $('titleScaleReset');
-    if (reset) reset.addEventListener('click', function(){
-      state.titleScale = 1;
-      syncTitleScale(); render(); saveSoon();
-      toast('제목 크기를 기본으로 돌렸어요');
-    });
-  })();
-
-  /* 글씨 색 범위(전체 / 제목만) */
-  function syncInkScope(){
-    var box = $('inkScopeChips');
-    if (!box) return;
-    var bs = box.querySelectorAll('button');
-    for (var i = 0; i < bs.length; i++){
-      bs[i].setAttribute('aria-pressed', bs[i].dataset.v === (allInk() ? 'all' : 'title') ? 'true' : 'false');
+  /* 글씨 색 — 한 번에 (05 배경·글자 배치의 바로가기) */
+  function syncInkSeg(){
+    var wrapEl = $('inkSeg');
+    if (!wrapEl) return;
+    ensureTextStyles();
+    var common = state.textStyles[TEXT_PARTS[0]].color;
+    for (var i = 1; i < TEXT_PARTS.length; i++){
+      if (state.textStyles[TEXT_PARTS[i]].color !== common){ common = '__mixed'; break; }
     }
+    state.titleColor = (common && common !== '__mixed' && common !== 'template') ? common : 'template';
+    var btns = wrapEl.querySelectorAll('button');
+    for (var b = 0; b < btns.length; b++) btns[b].setAttribute('aria-pressed', btns[b].dataset.v === state.titleColor ? 'true' : 'false');
   }
-  (function(){
-    var box = $('inkScopeChips');
-    if (!box) return;
-    box.addEventListener('click', function(e){
-      var b = e.target && e.target.closest ? e.target.closest('button[data-v]') : null;
-      if (!b) return;
-      state.colorScope = b.dataset.v === 'title' ? 'title' : 'all';
-      syncInkScope(); render(); saveSoon();
-      toast(allInk() ? '제목·인용구·본문까지 같은 색으로 바꿔요' : '제목 글씨만 바뀌어요');
-    });
-  })();
 
   $('frameStrength').addEventListener('input', function(){
     var cur = frameCfg();
@@ -3790,7 +3860,7 @@
     syncFrameUI(); render(); saveSoon();
     toast('템플릿 기본 그라데이션으로 돌아갔어요');
   });
-  bindSeg($('inkSeg'), 'titleColor', function(){ syncColorSwatches(); });
+  bindSeg($('inkSeg'), 'titleColor', function(){ applyInkAll(state.titleColor); });
 
   /* 글씨체 */
   var fontChips = $('fontChips');
@@ -3943,7 +4013,67 @@
     toast(state.quoteFont ? '인용구에도 같은 글씨체를 썼어요' : '인용구는 템플릿 글씨체로 돌아갔어요');
   });
 
-  /* 글씨 색깔 */
+  /* ---------- 문구 꾸미기 — 문구 선택 · 크기 · 색 ---------- */
+  var partChipsWrap = $('partChips');
+  var textPartChipsWrap = $('textPartChips');
+
+  function buildPartChips(){
+    [partChipsWrap, textPartChipsWrap].forEach(function(wrapEl){
+      if (!wrapEl) return;
+      wrapEl.innerHTML = '';
+      TEXT_PARTS.forEach(function(p){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.dataset.part = p;
+        b.textContent = PART_LABEL[p];
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function(){ setPart(p); });
+        wrapEl.appendChild(b);
+      });
+    });
+  }
+  function setPart(p, silent){
+    state.text.target = (TEXT_PARTS.indexOf(p) >= 0) ? p : 'title';
+    syncTextStyleUI();
+    render();
+    if (!silent) saveSoon();
+  }
+  function syncTextStyleUI(){
+    var p = currentPart();
+    var st = partStyle(p);
+    [partChipsWrap, textPartChipsWrap].forEach(function(wrapEl){
+      if (!wrapEl) return;
+      var bs = wrapEl.querySelectorAll('button[data-part]');
+      for (var i = 0; i < bs.length; i++){
+        bs[i].setAttribute('aria-pressed', bs[i].dataset.part === p ? 'true' : 'false');
+      }
+    });
+    if ($('textTargetVal')) $('textTargetVal').textContent = PART_LABEL[p];
+    var pct = Math.round(parseFloat(st.size) || 100);
+    if ($('partSize')) $('partSize').value = String(pct);
+    if ($('partSizeVal')) $('partSizeVal').textContent = pct + '%';
+    if ($('partSizeLab')) $('partSizeLab').textContent = PART_LABEL[p] + ' 글씨 크기';
+    if ($('textPartSize')) $('textPartSize').value = String(pct);
+    if ($('textPartSizeVal')) $('textPartSizeVal').textContent = pct + '%';
+    syncColorSwatches();
+    syncTextUI();
+  }
+  function setPartSize(v){
+    var p = currentPart();
+    var z = parseFloat(v);
+    if (!isFinite(z)) z = 100;
+    partStyle(p).size = Math.max(50, Math.min(200, Math.round(z)));
+    syncTextStyleUI();
+    render();
+    saveSoon();
+  }
+  ['partSize', 'textPartSize'].forEach(function(id){
+    var el = $(id);
+    if (el) el.addEventListener('input', function(){ setPartSize(this.value); });
+  });
+
+  /* 글씨 색깔 — 지금 고른 문구에만 */
   var swWrap = $('colorSwatches');
   var colorPickEl = null;
   TEXT_COLORS.forEach(function(c){
@@ -3956,7 +4086,7 @@
     b.setAttribute('aria-label', c.label);
     if (c.id === 'template') b.textContent = '기본';
     else b.style.background = c.id;
-    b.addEventListener('click', function(){ setTitleColor(c.id); });
+    b.addEventListener('click', function(){ setPartColor(c.id); });
     swWrap.appendChild(b);
   });
   colorPickEl = document.createElement('input');
@@ -3965,22 +4095,23 @@
   colorPickEl.value = '#C89B3C';
   colorPickEl.title = '직접 색 고르기';
   colorPickEl.setAttribute('aria-label', '직접 색 고르기');
-  colorPickEl.addEventListener('input', function(){ setTitleColor(colorPickEl.value.toUpperCase()); });
+  colorPickEl.addEventListener('input', function(){ setPartColor(colorPickEl.value.toUpperCase()); });
   swWrap.appendChild(colorPickEl);
 
   function syncColorSwatches(){
+    var p = currentPart();
+    var cur = partStyle(p).color;
     var bs = swWrap.querySelectorAll('button.swatch');
     var isPreset = false;
     for (var j = 0; j < TEXT_COLORS.length; j++){
-      if (TEXT_COLORS[j].id === state.titleColor) isPreset = true;
-      bs[j] && bs[j].setAttribute('aria-pressed', TEXT_COLORS[j].id === state.titleColor ? 'true' : 'false');
+      if (bs[j]) bs[j].setAttribute('aria-pressed', TEXT_COLORS[j].id === cur ? 'true' : 'false');
+      if (TEXT_COLORS[j].id === cur) isPreset = true;
     }
-    syncInkSeg();
-    var custom = !!state.titleColor && state.titleColor !== 'template' && !isPreset;
+    var custom = !!cur && cur !== 'template' && !isPreset;
     if (colorPickEl){
       if (custom){
-        colorPickEl.value = state.titleColor;
-        colorPickEl.style.background = state.titleColor;
+        colorPickEl.value = cur;
+        colorPickEl.style.background = cur;
         colorPickEl.classList.add('picked');
       } else {
         colorPickEl.style.background = '';
@@ -3988,14 +4119,37 @@
       }
     }
   }
-  function setTitleColor(c){
-    state.titleColor = c || 'template';
-    syncColorSwatches();
+  function setPartColor(c){
+    var p = currentPart();
+    partStyle(p).color = c || 'template';
+    syncTextStyleUI();
+    syncInkSeg();
     render();
     saveSoon();
-    var nm = c === 'template' ? '템플릿 기본 색' : c;
-    toast('글씨 색을 ' + nm + '으로 바꿨어요');
+    toast(PART_LABEL[p] + ' 글씨 색을 ' + (c === 'template' || !c ? '템플릿 기본 색' : c) + '으로 바꿨어요');
   }
+  function applyInkAll(c){
+    ensureTextStyles();
+    for (var i = 0; i < TEXT_PARTS.length; i++) state.textStyles[TEXT_PARTS[i]].color = c || 'template';
+    syncTextStyleUI();
+    syncInkSeg();
+    render();
+    saveSoon();
+    toast((c === 'template' || !c) ? '모든 문구를 템플릿 기본 색으로 돌렸어요' : '모든 문구를 ' + c + '으로 바꿨어요');
+  }
+  (function(){
+    var all = $('inkApplyAll');
+    if (all) all.addEventListener('click', function(){ applyInkAll(partStyle(currentPart()).color); });
+    var reset = $('partReset');
+    if (reset) reset.addEventListener('click', function(){
+      var p = currentPart();
+      state.textStyles[p] = newTextStyle();
+      syncTextStyleUI();
+      render();
+      saveSoon();
+      toast(PART_LABEL[p] + ' 문구를 처음 상태로 돌렸어요');
+    });
+  })();
 
   /* ============================================================
      캔버스 상호작용
@@ -4036,7 +4190,7 @@
       state.text.target = hit;
       drag = { mode: 'text', target: hit, last: p, start: p };
       try { wrap.setPointerCapture(e.pointerId); } catch(err){}
-      syncTextUI();
+      syncTextStyleUI();
       render();
       e.preventDefault();
       return;
@@ -4089,8 +4243,7 @@
     } else if (drag.mode === 'focus'){
       setFocusFromPoint(p.x, p.y);
     } else if (drag.mode === 'text'){
-      var t = state.text;
-      var cur = t.target === 'quote' ? { x: t.qx, y: t.qy } : { x: t.tx, y: t.ty };
+      var cur = textCurrent();
       setTextOffset(cur.x + (p.x - drag.last.x), cur.y + (p.y - drag.last.y), true);
       drag.last = p;
     } else {
@@ -4223,6 +4376,7 @@
       brushSize: state.brushSize,
       frame: state.frame,
       text: state.text,
+      textStyles: state.textStyles,
       copyright: state.copyright
     };
   }
@@ -4275,10 +4429,21 @@
         } else if (k === 'text'){
           if (obj.text && typeof obj.text === 'object'){
             state.text = {
-              tx: num(obj.text.tx, 0), ty: num(obj.text.ty, 0),
-              qx: num(obj.text.qx, 0), qy: num(obj.text.qy, 0),
-              target: obj.text.target === 'quote' ? 'quote' : 'title'
+              target: TEXT_PARTS.indexOf(obj.text.target) >= 0 ? obj.text.target : 'title'
             };
+          }
+        } else if (k === 'textStyles'){
+          if (obj.textStyles && typeof obj.textStyles === 'object'){
+            ensureTextStyles();
+            for (var pi = 0; pi < TEXT_PARTS.length; pi++){
+              var src = obj.textStyles[TEXT_PARTS[pi]];
+              if (!src || typeof src !== 'object') continue;
+              var dst = state.textStyles[TEXT_PARTS[pi]];
+              dst.x = num(src.x, 0);
+              dst.y = num(src.y, 0);
+              dst.size = num(src.size, 100);
+              dst.color = (typeof src.color === 'string' && src.color) ? src.color : 'template';
+            }
           }
         } else if (k === 'titleFont'){
           if (FONT_OPTIONS[obj.titleFont] || /^custom_/.test(String(obj.titleFont))) state.titleFont = obj.titleFont;
@@ -4297,6 +4462,24 @@
           if (TPL_META[obj.template]) state.template = obj.template;
         } else if (typeof state[k] === 'string' || typeof state[k] === 'boolean'){
           if (typeof obj[k] === typeof state[k]) state[k] = obj[k];
+        }
+      }
+      ensureTextStyles();
+      /* 예전 저장값(제목·인용구 두 덩어리 + 전역 색·크기)을 일곱 덩어리로 옮긴다 */
+      if (!obj.textStyles){
+        var oldT = (obj.text && typeof obj.text === 'object') ? obj.text : {};
+        state.textStyles.title.x = num(oldT.tx, 0);
+        state.textStyles.title.y = num(oldT.ty, 0);
+        state.textStyles.quote.x = num(oldT.qx, 0);
+        state.textStyles.quote.y = num(oldT.qy, 0);
+        var oldScale = num(obj.titleScale, 1);
+        if (isFinite(oldScale) && oldScale > 0){
+          state.textStyles.title.size = Math.max(50, Math.min(200, Math.round(oldScale * 100)));
+        }
+        var oldColor = (typeof obj.titleColor === 'string' && obj.titleColor && obj.titleColor !== 'template') ? obj.titleColor : null;
+        if (oldColor){
+          var oldScope = (obj.colorScope === 'title') ? ['title'] : TEXT_PARTS;
+          for (var oi = 0; oi < oldScope.length; oi++) state.textStyles[oldScope[oi]].color = oldColor;
         }
       }
       /* 예전 저장값에는 colorScope가 없다 — 그때는 제목만 색이 바뀌었으므로 그 모습을 지킨다 */
@@ -5138,10 +5321,9 @@
     syncFrameUI();
     syncTextUI();
     syncFontChips();
-    syncColorSwatches();
+    buildPartChips();
+    syncTextStyleUI();
     syncInkSeg();
-    syncInkScope();
-    syncTitleScale();
     syncZoomUI();
     syncFocusUI();
     $('bs').value = String(state.brushSize);
@@ -5224,9 +5406,22 @@
     runAiPin: runAiPin,
     runAiAll: runAiAll,
     setText: function(target, x, y){
-      state.text.target = target === 'quote' ? 'quote' : 'title';
+      setPart(TEXT_PARTS.indexOf(target) >= 0 ? target : 'title', true);
       setTextOffset(x, y);
     },
+    textPart: function(part, patch){
+      var p = TEXT_PARTS.indexOf(part) >= 0 ? part : 'title';
+      var st = partStyle(p);
+      patch = patch || {};
+      if (patch.x != null) st.x = textClamp(patch.x, TEXT_X_MIN, TEXT_X_MAX);
+      if (patch.y != null) st.y = textClamp(patch.y, TEXT_Y_MIN, TEXT_Y_MAX);
+      if (patch.size != null) st.size = Math.max(50, Math.min(200, Math.round(patch.size)));
+      if (patch.color != null) st.color = patch.color;
+      syncTextStyleUI();
+      render();
+      return st;
+    },
+    textParts: function(){ return TEXT_PARTS.slice(); },
     ui: {
       setMode: setMode,
       syncFrame: syncFrameUI,

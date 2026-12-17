@@ -2523,7 +2523,7 @@
       drawSpaced(ctx, ft, W / 2, 1262, 2 * fk, 'center');
       ruleLine(ctx, W / 2 - fw / 2 - 96, W / 2 - fw / 2 - 22, 1254, INK.mid(), 0.6, 1);
       ruleLine(ctx, W / 2 + fw / 2 + 22, W / 2 + fw / 2 + 96, 1254, INK.mid(), 0.6, 1);
-      if (state.mode === 'text') markHit('footer', W / 2 - fw / 2, 1262 - fs, Math.max(fw, 30), fs * 1.5);
+      if (state.mode === 'text') markHit('footer', W / 2 - fw / 2 - 96, 1262 - fs, Math.max(fw, 30) + 192, fs * 1.5);
       ctx.restore();
       ctx.restore();
     }
@@ -2561,7 +2561,10 @@
       var widest = 0;
       for (var m = 0; m < tt.lines.length; m++) widest = Math.max(widest, ctx.measureText(tt.lines[m]).width);
       ruleLine(ctx, W - 72 - widest - 28, W - 72 - widest - 26, 400, INK.gold(), 0.9, 172);
-      if (state.mode === 'text') markLines(ctx, 'title', tt.lines, W - 72, ttBase, tlh, 'right', 6);
+      if (state.mode === 'text'){
+        markLines(ctx, 'title', tt.lines, W - 72, ttBase, tlh, 'right', 6);
+        markHit('title', W - 72 - widest - 40, 400, 16, 172);   /* 제목 옆 세로 금선도 같은 덩어리 */
+      }
       ctx.restore();
 
       beginText(ctx, 'subtitle');

@@ -2354,6 +2354,21 @@
      ============================================================ */
   var DRAW = {};
 
+  /* 우하단·좌하단에 로고를 두면 인용구·본문·하단 문구가 로고 위에서 끝나게 한다.
+     (로고는 글자보다 나중에 그려져 겹치면 글자가 가려진다) */
+  function logoBottomTop(){
+    if (state.logo === 'none') return null;
+    var b = logoBox();
+    if (b.pos !== 'bl' && b.pos !== 'br') return null;
+    return b.cy - (b.type === 'round' ? b.r : b.h / 2);
+  }
+  function hasBottomLogo(){ return logoBottomTop() != null; }
+  function bottomClear(base, gap){
+    var t = logoBottomTop();
+    if (t == null) return base;
+    return Math.min(base, t - (gap == null ? 40 : gap));
+  }
+
   /* 1. CHALLENGE — 밝은 바탕 · 왼쪽 큰 명조 제목 · 오른쪽 인용구 */
   DRAW.challenge = function(ctx, s){
     drawFrame(ctx);
@@ -2400,6 +2415,13 @@
     }
     ctx.restore();
 
+    /* 인용구 줄을 먼저 계산해 둔다 — 본문이 인용구·로고 위에서 끝나도록 */
+    var qk = partK('quote'), qsize = 40 * qk, qlh = 54 * qk;
+    var qBottom = bottomClear(1156), qRuleY = qBottom + (hasBottomLogo() ? 8 : 32);
+    setFont(ctx, '400', qsize, quoteFam(F.serif));
+    var ql = s.quote ? wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 380)) : [];
+    var qTop = qBottom - ql.length * qlh;
+
     /* 본문 설명 */
     beginText(ctx, 'body');
     if (s.body){
@@ -2408,22 +2430,22 @@
       ctx.fillStyle = partInk('body', INK.faint());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 336)).slice(0, 3);
-      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, 872 + b2 * olh, 0.4, 'right');
-      if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, 872, olh, 'right', 4);
+      /* 본문은 원래 자리(872)에서 시작하되, 인용구가 올라오면 그 위에서 끝난다 */
+      var bLast = Math.min(872 + (bl.length - 1) * olh, qTop - 26);
+      var bFirst = bLast - (bl.length - 1) * olh;
+      for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, bFirst + b2 * olh, 0.4, 'right');
+      if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, bFirst, olh, 'right', 4);
     }
     ctx.restore();
 
     /* 인용구 */
     beginText(ctx, 'quote');
-    if (s.quote){
-      var qk = partK('quote'), qsize = 40 * qk, qlh = 54 * qk;
+    if (s.quote && ql.length){
       setFont(ctx, '400', qsize, quoteFam(F.serif));
       ctx.fillStyle = partInk('quote', INK.strong());
-      var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 380));
-      var total = ql.length * qlh, top = 1156 - total;
-      for (var k2 = 0; k2 < ql.length; k2++) drawSpaced(ctx, ql[k2], W - 72, top + 42 * qk + k2 * qlh, 0.3, 'right');
-      if (state.mode === 'text') markLines(ctx, 'quote', ql, W - 72, top + 42 * qk, qlh, 'right', 4);
-      ruleLine(ctx, W - 150, W - 72, 1188, INK.gold(), 0.9, 2);
+      for (var k2 = 0; k2 < ql.length; k2++) drawSpaced(ctx, ql[k2], W - 72, qTop + 42 * qk + k2 * qlh, 0.3, 'right');
+      if (state.mode === 'text') markLines(ctx, 'quote', ql, W - 72, qTop + 42 * qk, qlh, 'right', 4);
+      ruleLine(ctx, W - 150, W - 72, qRuleY, INK.gold(), 0.9, 2);
     }
     ctx.restore();
 
@@ -2475,8 +2497,8 @@
       setFont(ctx, '500', ssize, subFam(F.sans));
       ctx.fillStyle = partInk('subtitle', INK.soft());
       var sl = wrapLines(ctx, s.subtitle, pwidth('subtitle', 540)).slice(0, 2);
-      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 62 + j * slh, 1.2, 'left');
-      if (state.mode === 'text') markLines(ctx, 'subtitle', sl, 72, under + 62, slh, 'left', 4);
+      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 90 + j * slh, 1.2, 'left');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', sl, 72, under + 90, slh, 'left', 4);
     }
     ctx.restore();
 
@@ -2574,7 +2596,7 @@
         ctx.fillStyle = partInk('subtitle', INK.soft());
         haloOn(ctx, 'subtitle');
         var sl = wrapLines(ctx, s.subtitle, pwidth('subtitle', 560)).slice(0, 2);
-        var sBase = ttBase + (tt.lines.length - 1) * tlh + 58;
+        var sBase = ttBase + (tt.lines.length - 1) * tlh + 88;
         for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], W - 72, sBase + j * slh, 1, 'right');
         if (state.mode === 'text') markLines(ctx, 'subtitle', sl, W - 72, sBase, slh, 'right', 4);
       }
@@ -2587,7 +2609,7 @@
         ctx.fillStyle = partInk('body', INK.faint());
         haloOn(ctx, 'body');
         var bl = wrapLines(ctx, s.body, pwidth('body', 470)).slice(0, 3);
-        var by = ttBase + (tt.lines.length - 1) * tlh + (s.subtitle ? 118 : 66);
+        var by = ttBase + (tt.lines.length - 1) * tlh + (s.subtitle ? 150 : 98);
         for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * olh, 0.3, 'right');
         if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, by, olh, 'right', 4);
       }
@@ -2658,8 +2680,8 @@
       setFont(ctx, '500', ssize, subFam(F.sans));
       ctx.fillStyle = partInk('subtitle', INK.soft());
       haloOn(ctx, 'subtitle');
-      drawSpaced(ctx, s.subtitle, 74, afterTitle + 52 * sk, 1.4, 'left');
-      if (state.mode === 'text') markLines(ctx, 'subtitle', [s.subtitle], 74, afterTitle + 52 * sk, slh, 'left', 4);
+      drawSpaced(ctx, s.subtitle, 74, afterTitle + 74 * sk, 1.4, 'left');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', [s.subtitle], 74, afterTitle + 74 * sk, slh, 'left', 4);
     }
     ctx.restore();
 
@@ -2670,7 +2692,7 @@
       ctx.fillStyle = partInk('body', INK.soft());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 350)).slice(0, 5);
-      var by = 560;
+      var by = 588;
       var widest2 = 0;
       for (var m = 0; m < bl.length; m++) widest2 = Math.max(widest2, ctx.measureText(bl[m]).width);
       ruleLine(ctx, W - 72 - widest2 - 26, W - 72 - widest2 - 24, by - 6, INK.gold(), 0.8, bl.length * 42 * ok + 10);
@@ -2740,7 +2762,7 @@
       var sk = partK('subtitle'), ssize = 29 * sk, slh = 44 * sk;
       setFont(ctx, '500', ssize, subFam(F.sans));
       ctx.fillStyle = partInk('subtitle', INK.soft());
-      var sBase = base + (t.lines.length - 1) * lh + 58;
+      var sBase = base + (t.lines.length - 1) * lh + 92;
       drawSpaced(ctx, s.subtitle, W / 2, sBase, 2, 'center');
       if (state.mode === 'text') markLines(ctx, 'subtitle', [s.subtitle], W / 2, sBase, slh, 'center', 4);
     }
@@ -2748,7 +2770,9 @@
 
     beginText(ctx, 'quote');
     if (s.quote){
-      var qk = partK('quote'), qsize = 34 * qk, qlh = 48 * qk, top = 880;
+      var qk = partK('quote'), qsize = 34 * qk, qlh = 48 * qk;
+      /* 아래쪽에 로고가 있으면 인용구·본문 기둥을 통째로 위로 올린다 */
+      var top = hasBottomLogo() ? 762 : 880;
       setFont(ctx, '400', qsize, quoteFam(F.serif));
       ctx.fillStyle = partInk('quote', INK.strong());
       var ql = wrapLines(ctx, '“' + s.quote + '”', pwidth('quote', 340)).slice(0, 3);
@@ -2765,7 +2789,7 @@
       ctx.fillStyle = partInk('body', INK.faint());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 350)).slice(0, 4);
-      var by = 880 + 3 * 48 + 52;
+      var by = top + 3 * 48 + 52;
       for (var b2 = 0; b2 < bl.length; b2++) drawSpaced(ctx, bl[b2], W - 72, by + b2 * olh, 0.3, 'right');
       if (state.mode === 'text') markLines(ctx, 'body', bl, W - 72, by, olh, 'right', 4);
     }
@@ -2835,9 +2859,9 @@
       setFont(ctx, '500', ssize, subFam(F.sans));
       ctx.fillStyle = partInk('subtitle', INK.soft());
       var sl = wrapLines(ctx, s.subtitle, pwidth('subtitle', 520)).slice(0, 2);
-      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 62 + j * slh, 1.2, 'left');
-      if (state.mode === 'text') markLines(ctx, 'subtitle', sl, 72, under + 62, slh, 'left', 4);
-      under = under + 62 + sl.length * slh;
+      for (var j = 0; j < sl.length; j++) drawSpaced(ctx, sl[j], 72, under + 90 + j * slh, 1.2, 'left');
+      if (state.mode === 'text') markLines(ctx, 'subtitle', sl, 72, under + 90, slh, 'left', 4);
+      under = under + 90 + sl.length * slh;
     }
     ctx.restore();
 
@@ -4389,12 +4413,17 @@
       try { localStorage.setItem(STORE_KEY, JSON.stringify(settingsSnapshot())); } catch(e){}
     }, 400);
   }
+  /* 프레임(배경 그라데이션) 기능이 생기기 전에 저장한 값에는 frame 이 없다.
+     그 시절 표지처럼 위·아래에 어두운 띠를 깔아 준다 — 밝은 사진에서도 금색·흰 글씨가 읽힌다. */
+  var LEGACY_FRAME = { pos: 'both', tone: 'navy', strength: 86, custom: null };
+
   function loadSettings(){
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return;
       var obj = JSON.parse(raw);
       if (!obj || typeof obj !== 'object') return;
+      if (!('frame' in obj)) state.frame = { pos: LEGACY_FRAME.pos, tone: LEGACY_FRAME.tone, strength: LEGACY_FRAME.strength, custom: null };
       var modeLoaded = false;
       var scopeLoaded = false;
       for (var k in obj){

@@ -171,6 +171,13 @@ python3 build_trial.py    # 체험판 → downloads/도장-매거진-스튜디�
 - 테스트 스크립트: `tmp/selfhost/test_pickle.py` (소스만 임시 폴더, 저장소에는 넣지 않음)
 - 빌드: `python3 tools/sync_trial.py` → `python3 build_trial.py` → `python3 build.py` (모두 `vision_bundle.iife.js` 를 품음)
 
+- **추가 수정(같은 날) — wasm 준비 확인의 `Range` 요청이 캐시를 오염**: `aiCheckWasm` 이 `Range: bytes=0-1023` 로
+  앞 1KB만 받았는데 GitHub Pages 가 `206` 으로 답하고, 브라우저가 그 잘린 응답을 캐시해 이어지는 MediaPipe 의
+  `<script>` 로더가 `Unexpected end of input` → `ModuleFactory not set.` 으로 실패했습니다(단일 파일 `file://`·비-http 출처에서
+  재현 · 푸시 직후 발생). 지금은 `cache:'no-store'` 로 Range 없이 응답 코드만 보고 본문은 즉시 취소합니다.
+  재검증: `file://` 단일 파일 3.7초 · `about:srcdoc`(비-http) 3.5초 · 체험판 단일 파일(폰 화면) 2.0초 모두 👥 인물 전체 성공 · pageerror 없음
+  · 라이브(PC·폰) 3.3~3.9초 성공(`pickle-live-pc.png` · `pickle-live-mobile.png`).
+
 남은 한계
 
 - 네트워크가 아예 없는 상태에서는 엔진은 파일 안에서 꺼내지만 **wasm(약 2.5MB)·모델 파일**은 원격에서 받아야 해

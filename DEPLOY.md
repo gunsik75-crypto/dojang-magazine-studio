@@ -100,3 +100,12 @@ python3 build_trial.py    # 체험판 → downloads/도장-매거진-스튜디�
 - 정식판을 건네는 방법: `downloads/도장-매거진-스튜디오.html` 파일을 카톡·메일로 보내거나,
   구매자 전용 주소를 따로 만들어 올립니다(공개 저장소의 `/`는 잠겨 있습니다).
 - 도메인을 붙이면 `CNAME` 파일을 저장소 루트에 추가하면 됩니다.
+
+## 2026-12-17 라이브 확인
+
+- 문구 7덩어리 분리(상단·배지·제목·부제·인용구·본문·하단) · 문구별 크기(50~200%)·색 → `trial.html` 반영, 라이브
+  `https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html` 에서 7개 덩어리 각각 따로 끌리고
+  문구별 크기·색이 적용되는 것 확인(체험 게이트 뒤에서 `MAGAZINE.textPart` 로 확인).
+- 기본 샘플 사진을 **범용 태권도 수련 사진**(AI 생성 · 1080×1350 · 간판·로고·글자 없음)으로 교체 —
+  처음 여는 관장님이 다른 도장(다온태권도) 사진을 보지 않습니다. `assets/sample-dojang.jpg` 한 파일만 바꾸면
+  `trial.html`·`demo.html`·단일 파일판이 함께 바뀝니다(`build.py`·`build_trial.py` 가 base64로 인라인).

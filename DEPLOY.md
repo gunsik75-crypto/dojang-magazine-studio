@@ -197,3 +197,24 @@ python3 build_trial.py    # 체험판 → downloads/도장-매거진-스튜디�
 - `pickle:` 스킴의 실제 앱 안에서는 이 환경에서 직접 열 수 없어, 같은 조건(비-http 출처 + 불투명 origin)인
   `about:srcdoc`·`file://` 로 대신 확인했습니다. 실제 피클 미리보기에서도 `<script src>`·`fetch` 가 막히면
   파일에 품은 엔진으로 넘어가고, wasm 만 원격이므로 실패하더라도 안내 문구와 함께 1~2초 안에 멈춥니다.
+
+### 2026-12-17 다섯 번째 수정 — 문구 가독성 + 가로 폭 조절 (1ccee9a)
+
+관장님 제보: "본문설명과 하단 문구 글씨가 잘 보이지 않는 문제 / 글씨크기시 좌우넓히기가 되면 좋겠어"
+
+- **가독성**
+  - `INK` 기본 알파 상향: soft 0.82/0.84→**0.90/0.92**, mid 0.66/0.70→**0.78/0.82**, faint 0.48/0.56→**0.62/0.68**.
+  - `본문 설명(body)`은 6종 템플릿 모두 `INK.soft()`(진한 잉크)로 통일, `하단 문구(footer)`는 챌린지 `INK.faint()`→`INK.soft()`, `저작권 문구`는 `INK.mid()`.
+  - `haloOn()`을 강화 — 밝은 글씨엔 어두운 후광(blur 10 · alpha .8), 어두운 글씨엔 흰 후광(blur 11 · alpha .96) + **글자 뒤에 얇은 외곽선 한 겹**(`drawSpaced()`·`fillTextHalo()`, 굵기 = 글씨 크기 × 0.15, 2.4~5.5px). `beginText()`마다 `ctx._halo`를 초기화하고, `titleShadowOn()`·`shadowOff()`는 외곽선을 끕니다.
+  - 인용구·부제·성장/스포츠 하단 문구에도 `haloOn()` 추가. 집중 템플릿 부제·스포츠 템플릿 부제는 `wrapLines()`로 줄바꿈하도록 바꿈(가로 폭 적용).
+  - `06 문구 → 문구 꾸미기`에 **`🖋 글씨 그림자 · 외곽선 (가독성)`** 칩(기본 켜짐, `state.textHalo`로 저장 · `settingsSnapshot().textHalo`).
+- **가로 폭(좌우 넓히기)**
+  - `textStyles[part].width` 추가(기본 100 = 기존 비율 유지, 범위 **40~300%**, step 5). `pwidth(part, base) = min(base × max(1, partK) × widthK, W−144)`, `autoSize()`는 `maxW × widthK`.
+  - 적용 곳: 제목·배지(`autoSize`), 부제·인용구·본문(`wrapLines`), 상단 헤더(`maxW = min(pwidth('header',610), W−260)`), 하단 문구(`footerLine` · 성장/스포츠 자체 footer) — 히트박스는 실제 그린 줄의 측정 폭(`markLines`)이라 넓어진 폭에 그대로 따라감.
+  - UI: `06 문구 → 문구 꾸미기` 크기 슬라이더 아래 **`가로 폭` 슬라이더** + 안내문. `syncTextStyleUI()`·`setPartWidth()`·`partReset`(폭도 100%로 초기화) · `MAGAZINE.textPart(part, {width})`.
+  - 저장: 옛 저장값(width 없음)은 100으로 읽음. `textHalo` 없으면 기본 켜짐.
+- **검증(Playwright, 라이브 `daon-pro-j3qt85vzvkj8.html` · 커밋 1ccee9a)**
+  - HTTP 200 · 콘솔 오류 0 · 실패 요청 0 · `partWidth` 존재 · `haloChip aria-pressed=true`.
+  - 기본 상태(체험판 샘플 사진): 본문·하단·저작권 또렷(흰 도복·남색 띠 위) `before→after` 비교 `downloads/매거진-스튜디오-업그레이드-검증/text-width-readability-live.png`.
+  - 가로 폭 100→300%: 인용구 히트박스 도전 372→564 · 성장 400→746 · 용기 653→816 · 집중 518→724 · 스포츠 357→634 · 열정 336→583, 본문 349→390(도전)·368→468(집중)·370→414(스포츠). 긴 본문으로 확인: 폭 40/100/200/300% → 히트박스 167/372/677/972px(3줄→2줄→1줄).
+  - 체험판 `trial.html`(코드 게이트 정상) · 단일 파일 `downloads/도장-매거진-스튜디오.html`(file://) · `downloads/도장-매거진-스튜디오-체험판.html` 재생성 — 같은 기능 포함, 오류 0.

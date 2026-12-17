@@ -2217,7 +2217,8 @@
     ctx.fillStyle = titleInk(INK.strong());
     titleShadowOn(ctx, 22, 0.34);
     setFont(ctx, '900', t.size, tf);
-    for (var i = 0; i < t.lines.length; i++) ctx.fillText(t.lines[i], 72, base + i * lh);
+    var tk = Math.max(1, t.size * 0.015);
+    for (var i = 0; i < t.lines.length; i++) drawSpaced(ctx, t.lines[i], 72, base + i * lh, tk, 'left');
     ctx.restore();
     if (state.mode === 'text'){
       ctx.save();
@@ -2303,7 +2304,8 @@
     ctx.fillStyle = titleInk(INK.strong());
     titleShadowOn(ctx, 20, 0.3);
     setFont(ctx, '900', t.size, tf);
-    for (var i = 0; i < t.lines.length; i++) ctx.fillText(t.lines[i], 72, base + i * lh);
+    var tk = Math.max(1, t.size * 0.015);
+    for (var i = 0; i < t.lines.length; i++) drawSpaced(ctx, t.lines[i], 72, base + i * lh, tk, 'left');
     ctx.restore();
     if (state.mode === 'text'){
       ctx.save();
@@ -2656,7 +2658,8 @@
     ctx.fillStyle = titleInk(INK.strong());
     titleShadowOn(ctx, 26, 0.45);
     setFont(ctx, '900', t.size, tf);
-    for (var i = 0; i < t.lines.length; i++) ctx.fillText(t.lines[i], 72, base + i * lh);
+    var tk = Math.max(1, t.size * 0.015);
+    for (var i = 0; i < t.lines.length; i++) drawSpaced(ctx, t.lines[i], 72, base + i * lh, tk, 'left');
     ctx.restore();
     if (state.mode === 'text'){
       ctx.save();

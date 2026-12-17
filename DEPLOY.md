@@ -1,58 +1,48 @@
 # 배포 방법
 
-이 앱은 정적 파일 하나(`index.html`) + 샘플 이미지 하나입니다. 서버·빌드·로그인이 필요 없습니다.
+이 앱은 정적 파일(HTML/CSS/JS) 몇 개 + 샘플 이미지 하나입니다. 서버·빌드·로그인이 필요 없습니다.
+코드 확인만 구글 Apps Script 웹앱(체험 코드 서버)을 씁니다.
 
-## 지금 상태 (2026-12-17) — 4일 체험판 추가, **아직 푸시 전**
+## 지금 상태 (2026-12-17) — 정식판 잠금 + 4일 체험판(기기 2대) 공개
 
-> 아래 `trial.html` 푸시는 관장님 확인 후 진행합니다. 아직 공개 저장소에 올라가지 않았습니다.
+| 주소 | 파일 | 무엇인가 |
+| --- | --- | --- |
+| https://gunsik75-crypto.github.io/dojang-magazine-studio/ | `index.html` | **정식판 잠금 페이지** — 열면 곧바로 `trial.html`(코드 게이트)로 넘깁니다 |
+| https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html | `trial.html` + `trial-config.js` | 4일 체험판 — **코드 하나 = 기기 2대(PC·폰)** · 첫 사용부터 4일 |
+| https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html | `demo.html` | 워터마크 데모(표지 2종만) — 그대로 유지 |
 
-### 4일 체험판 (새로 추가)
+- 정식판 원본 소스는 **저장소 밖** `projects/dojang-magazine-studio-private/index.html` 에 있습니다.
+  공개 저장소에 넣으면 누구나 주소로 받아 갈 수 있어서 일부러 뺐습니다.
+- 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** · GitHub Pages (`Deploy from a branch` · `main` · `/ (root)` · HTTPS).
+- `main`에 푸시하면 1~2분 뒤 자동 배포됩니다. 워크플로 파일·추가 설정은 필요 없습니다.
 
-- 파일: `trial.html` + `trial-config.js` (+ `build_trial.py`)
-- 올린 뒤 주소: **https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html**
-- 올리는 명령:
+### 4일 체험판
 
-```bash
-cd projects/dojang-magazine-studio
-git add trial.html trial-config.js build_trial.py README.md DEPLOY.md
-git commit -m "4일 체험판: 코드 게이트 + Apps Script 중앙 확인 + 만료 시 저장 잠금"
-git push
-```
-
-- 올린 뒤 확인:
-
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html
-curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/trial-config.js
-```
-
-- 코드 확인 서버(구글 Apps Script 웹앱)는 **이미 배포되어 살아 있습니다**:
+- 파일: `trial.html` + `trial-config.js` (+ 단일 파일판용 `build_trial.py`)
+- 코드 확인 서버(구글 Apps Script 웹앱) — **배포 완료**:
   `https://script.google.com/macros/s/AKfycbznN82ox-I5Aig7R_8Kky7nXN_21BMo2PcDP3oefsUZ10Y6JZVsQIh5bnzQq0LVKgIwNQ/exec`
   (프로젝트 이름 `도장매거진 체험코드 서버` · 실행: 나 · 액세스: 모든 사용자)
-- 체험 코드 20개와 운영 안내: `downloads/매거진-스튜디오-체험판-운영/`
-  (**공개 저장소에 올리지 마세요**)
+- 운영 규칙: 코드 하나 = **기기 2대(PC·폰)**. 1번째 기기에서 4일이 시작되고, 2번째 기기도 **같은 만료 시각**. 3번째 기기는 `already_used`.
+- 체험 코드 20개 + 운영 안내: `downloads/매거진-스튜디오-체험판-운영/`
+  (**공개 저장소에 올리지 마세요** — `앱스스크립트-도장매거진-체험코드.gs`, `체험코드-목록.md/.csv`)
 
-### 기존 정식판·데모
+### Apps Script 서버를 고쳤을 때 (재배포)
 
-- 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** 의 `main` 브랜치에 소스가 올라가 있고,
-  **GitHub Pages** 가 켜져 있습니다 (`Deploy from a branch` · `main` · `/ (root)` · HTTPS 사용).
-- 정식판: https://gunsik75-crypto.github.io/dojang-magazine-studio/ → **200 OK**
-- 체험판(데모): https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html → **200 OK**
-- 최근 반영(`4090fde`): 사진 **0.4× 축소** · 캔버스 아래 **🔍 사진 크기 퀵 바**(`#panBar`) · 헤더 **❓ 사용법** 모달
-- 이제 `main`에 푸시할 때마다 GitHub이 자동으로 다시 배포합니다. 워크플로 파일·추가 설정은 필요 없습니다.
-
-Pickle의 GitHub 연결(App)에는 Pages 설정 권한이 없어서, Pages를 켜는 마지막 한 단계
-(`Settings → Pages → Source: Deploy from a branch → main → / (root) → Save`)만 관장님이 직접 하셨습니다.
-Pages 설정을 다시 바꿀 일이 생기면 같은 화면에서 직접 하시면 됩니다.
+1. https://script.google.com → **도장매거진 체험코드 서버** 열기
+2. `downloads/매거진-스튜디오-체험판-운영/앱스스크립트-도장매거진-체험코드.gs` 내용을 통째로 붙여넣기 → 저장(Ctrl+S)
+3. **배포 → 배포 관리 → 연필(편집) → 버전: 새 버전 → 배포** — 이렇게 해야 **웹앱 주소가 그대로** 유지됩니다.
+   (`새 배포`를 누르면 주소가 바뀌어 `trial-config.js`도 같이 고쳐야 합니다)
 
 ## 확인 명령
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/
-curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html
+curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html
+curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/trial-config.js
+curl -s "https://script.google.com/macros/s/AKfycbznN82ox-I5Aig7R_8Kky7nXN_21BMo2PcDP3oefsUZ10Y6JZVsQIh5bnzQq0LVKgIwNQ/exec?action=ping"
 ```
 
-`200` 이면 정상입니다.
+`200` 이고 `{"ok":true,...}` 이면 정상입니다.
 
 ## 푸시하는 방법 (다음에 고쳤을 때)
 
@@ -65,32 +55,25 @@ git push
 
 `origin`은 이미 `https://github.com/gunsik75-crypto/dojang-magazine-studio.git` 로 연결되어 있습니다.
 
-## Pickle GitHub 연결 권한을 넓히는 경우
-
-앱의 GitHub 연결 화면 → **Manage repositories** 에서 `dojang-magazine-studio`(또는 All repositories)를 선택하고
-**Contents: Read and write**, **Pages: Read and write**(Pages 설정), **Workflows: Read and write**(Actions 배포를 쓸 경우)를
-허용하면, 위 Pages 켜기와 워크플로 푸시도 자동으로 할 수 있습니다. 지금은 이 권한이 없어서 직접 한 번 눌러 주셔야 합니다.
-
-## GitHub 없이 바로 배포하는 대안
-
-- **Netlify Drop** — https://app.netlify.com/drop 에 `projects/dojang-magazine-studio` 폴더를 끌어다 놓으면 URL이 나옵니다(로그인 필요, 무료).
-- **Vercel / Cloudflare Pages** — 같은 방식으로 폴더 업로드.
-- **단일 파일** — `downloads/도장-매거진-스튜디오.html` 파일 하나만 아무 웹 호스팅에 올려도 동작합니다(샘플 사진이 파일 안에 들어 있음). 파일을 그대로 카톡·메일로 보내 더블클릭해도 열립니다.
-
 ## 배포용 파일 다시 만들기
-
-`index.html`을 고친 뒤에는 아래 한 줄로 단일 파일판과 웹앱 zip을 다시 만듭니다.
 
 ```bash
 cd projects/dojang-magazine-studio
-python3 build.py
+python3 build.py          # 정식판(비공개 원본) → downloads/도장-매거진-스튜디오.html + 웹앱 zip
+python3 build_demo.py     # 데모 → downloads/도장-매거진-스튜디오-데모.html
+python3 build_trial.py    # 체험판 → downloads/도장-매거진-스튜디오-체험판.html
 ```
 
-- `downloads/도장-매거진-스튜디오.html` — 샘플 사진을 파일 안에 품은 단일 파일판
-- `downloads/도장매거진-스튜디오-웹앱.zip` — index.html · README.md · DEPLOY.md · assets/ · .gitignore
+- `build.py` 는 공개 저장소의 `index.html`(잠금 페이지)이 아니라
+  **`projects/dojang-magazine-studio-private/index.html`** 을 원본으로 씁니다.
+- `downloads/도장-매거진-스튜디오.html` — 샘플 사진을 품은 정식판 단일 파일(판매·전달용, 공개하지 마세요)
+- `downloads/도장매거진-스튜디오-웹앱.zip` — 정식판 소스 묶음(구매자 전달용)
+- `downloads/도장-매거진-스튜디오-체험판.html` — 체험판 단일 파일(설정·샘플 사진 인라인, 더블클릭으로 열림)
 
 ## 판매용으로 배포할 때 체크
 
 - 앱 코드에는 도장별 데이터가 들어 있지 않습니다. 각 관장님이 자기 브라우저에서 이름·로고·사진을 넣습니다(`localStorage`).
 - 올린 사진은 서버로 가지 않습니다. AI 모델과 폰트만 CDN에서 받습니다.
+- 정식판을 건네는 방법: `downloads/도장-매거진-스튜디오.html` 파일을 카톡·메일로 보내거나,
+  구매자 전용 주소를 따로 만들어 올립니다(공개 저장소의 `/`는 잠겨 있습니다).
 - 도메인을 붙이면 `CNAME` 파일을 저장소 루트에 추가하면 됩니다.

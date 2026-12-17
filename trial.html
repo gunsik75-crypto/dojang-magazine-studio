@@ -957,14 +957,14 @@
     <p class="tg-kicker">DOJANG MAGAZINE STUDIO · 4-DAY TRIAL</p>
     <span class="tg-mark" aria-hidden="true"></span>
     <h2 id="tgTitle">체험 코드를 넣어 주세요</h2>
-    <p class="tg-sub">받으신 코드를 넣으면 표지 6종과 모든 기능을 <b>4일 동안 그대로</b> 쓸 수 있어요. 사진은 브라우저 밖으로 나가지 않고, 저장한 PNG에 워터마크도 들어가지 않습니다.</p>
+    <p class="tg-sub">받으신 코드를 넣으면 표지 6종과 모든 기능을 <b>4일 동안 그대로</b> 쓸 수 있어요. 코드 하나로 <b>PC와 폰 2대</b>까지 같은 4일을 쓸 수 있고, 사진은 브라우저 밖으로 나가지 않습니다.</p>
     <form class="tg-form" id="tgForm" autocomplete="off" novalidate>
       <input class="tg-input" id="tgCode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="24" placeholder="DAON-2027-XXXX" aria-label="체험 코드" />
       <button class="btn primary tg-btn" id="tgSubmit" type="submit">체험 시작</button>
     </form>
     <p class="tg-msg" id="tgMsg" role="status" aria-live="polite"></p>
     <div class="tg-foot">
-      <span>코드 하나 = 한 대의 기기 · 4일</span>
+      <span>코드 하나 = 기기 2대(PC·폰) · 4일</span>
       <a id="tgContact" href="#" hidden>정식판 문의</a>
     </div>
   </div>
@@ -1056,7 +1056,8 @@
      체험판(TRIAL) — 입구 코드 게이트 · 4일 기간 잠금
      ------------------------------------------------------------
      · 받은 코드를 구글 Apps Script(체험 코드 서버)에서 확인한다.
-       코드 하나는 한 기기(브라우저)에 묶여, 다른 기기에서는 열리지 않는다.
+       코드 하나는 기기 2대(PC·폰)까지 묶인다. 세 번째 기기에서는 열리지 않는다.
+       두 번째 기기도 첫 사용 시각부터 같은 4일을 쓴다(4일이 늘지 않는다).
      · 그 코드의 첫 사용 시각부터 4일. 4일이 지나면 PNG 저장만 잠근다.
      · 서버에 닿지 않으면 저장해 둔 허가로 그대로 쓸 수 있다(수업 중 와이파이 문제 대비).
      ============================================================ */
@@ -1241,10 +1242,15 @@
         };
         TRIAL.writeLicense(TRIAL.lic);
         TRIAL.gateMsg('확인됐습니다. 체험을 시작합니다.', 'ok');
+        var used = Number(res.devices) || 1;
+        var maxD = Number(res.maxDevices) || 2;
+        var startToast = (used >= maxD)
+          ? '체험 ' + TRIAL.days + '일 시작 · 이제 기기 ' + maxD + '대(PC·폰)에 모두 등록됐습니다'
+          : '체험 ' + TRIAL.days + '일 시작 · 같은 코드로 다른 기기 ' + (maxD - used) + '대에 더 열 수 있어요';
         setTimeout(function(){
           TRIAL.closeGate();
           TRIAL.refresh();
-          toast('체험 ' + TRIAL.days + '일 시작 · 표지 6종 모두 그대로 써 보세요');
+          toast(startToast);
         }, 420);
         return;
       }
@@ -1253,7 +1259,7 @@
         return;
       }
       if (res.status === 'already_used'){
-        TRIAL.gateMsg(res.msg || '이미 다른 기기에서 사용한 코드입니다. 코드 하나는 한 대의 기기에서만 열립니다.', 'err');
+        TRIAL.gateMsg(res.msg || '이미 기기 2대(PC·폰)에 등록된 코드입니다.', 'err');
         return;
       }
       TRIAL.gateMsg(res.msg || '코드가 맞지 않습니다. 받으신 코드를 다시 확인해 주세요.', 'err');

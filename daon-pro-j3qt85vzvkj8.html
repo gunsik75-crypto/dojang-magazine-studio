@@ -645,7 +645,7 @@
       <button type="button" data-mode="focus" aria-pressed="false"><span class="ico">🎯</span>포커스</button>
       <button type="button" data-mode="paint" aria-pressed="false"><span class="ico">🖌️</span>칠하기</button>
       <button type="button" data-mode="pin" aria-pressed="false"><span class="ico">✨</span>인물 콕</button>
-      <button type="button" data-mode="text" aria-pressed="false"><span class="ico">✍️</span>글자 이동</button>
+      <button type="button" data-mode="text" aria-pressed="false" aria-label="글자·로고 이동" title="글자·로고 이동"><span class="ico">✍️</span>글자·로고</button>
     </div>
 
     <div class="panbar" id="panBar" hidden role="group" aria-label="사진 크기·위치">
@@ -710,24 +710,28 @@
       </div>
     </div>
 
-    <div class="brushbar textbar" id="textBar" hidden role="group" aria-label="글자 이동">
+    <div class="brushbar textbar" id="textBar" hidden role="group" aria-label="글자·로고 이동">
       <div class="bb-top">
         <div class="pb-orb" aria-hidden="true">✍️</div>
         <div class="bb-track">
           <div class="bb-lab"><span>잡은 문구</span><b id="textTargetVal">제목</b></div>
           <div class="chips partchips" id="textPartChips"></div>
-          <div class="bb-lab" style="margin-top:7px"><span>글씨 크기</span><b id="textPartSizeVal">100%</b></div>
-          <input type="range" id="textPartSize" min="50" max="200" step="5" value="100" aria-label="잡은 문구 글씨 크기" />
+          <div id="textSizeRow">
+            <div class="bb-lab" style="margin-top:7px"><span>글씨 크기</span><b id="textPartSizeVal">100%</b></div>
+            <input type="range" id="textPartSize" min="50" max="200" step="5" value="100" aria-label="잡은 문구 글씨 크기" />
+          </div>
+          <p class="pb-hint" id="textLogoHint" hidden>로고를 캔버스에서 눌러 끌면 표지 어디로든 옮길 수 있어요</p>
         </div>
       </div>
       <div class="bb-track" style="margin-top:6px">
-        <div class="bb-lab"><span>좌우</span><b><span id="textXVal">0</span></b></div>
+        <div class="bb-lab"><span id="textXLab">좌우</span><b><span id="textXVal">0</span></b></div>
         <input type="range" id="textX" min="-900" max="900" step="1" value="0" aria-label="글자 좌우 위치" />
-        <div class="bb-lab"><span>위아래</span><b><span id="textYVal">0</span></b></div>
+        <div class="bb-lab"><span id="textYLab">위아래</span><b><span id="textYVal">0</span></b></div>
         <input type="range" id="textY" min="-1000" max="1000" step="1" value="0" aria-label="글자 위아래 위치" />
       </div>
-      <div class="bb-actions" style="grid-template-columns:1fr">
+      <div class="bb-actions" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <button class="bb-btn" id="textReset" type="button"><span class="ico">🎯</span>글자 위치 초기화</button>
+        <button class="bb-btn" id="textLogoReset" type="button"><span class="ico">🎯</span>로고 초기화</button>
       </div>
     </div>
 
@@ -902,7 +906,7 @@
         <button class="btn small ghost" id="moveQuoteBtn" type="button">❝ 인용구 옮기기</button>
         <button class="btn small ghost" id="moveResetBtn" type="button">자리 초기화</button>
       </div>
-      <p class="notice">캔버스 위 <b>✍️ 글자 이동</b> 모드에서 <b>상단·배지·제목·부제·인용구·본문·하단</b>을 하나씩 잡아 끌면 아이 얼굴을 피해 옮길 수 있어요. 잡은 문구에는 점선 테두리가 보이고, 저장한 PNG에는 점선이 나가지 않습니다.</p>
+      <p class="notice">캔버스 위 <b>✍️ 글자·로고</b> 모드에서 <b>상단·배지·제목·부제·인용구·본문·하단</b>과 <b>도장 로고</b>를 하나씩 잡아 끌면 아이 얼굴을 피해 옮길 수 있어요. 잡은 문구·로고에는 점선 테두리가 보이고, 저장한 PNG에는 점선이 나가지 않습니다.</p>
     </div>
 
     <div class="sec">
@@ -979,7 +983,7 @@
         <div class="mini-actions">
           <button class="chip" id="haloChip" type="button" aria-pressed="true">🖋 글씨 그림자 · 외곽선 (가독성)</button>
         </div>
-        <p class="notice" style="margin-top:10px">문구를 고르고 크기(<b>50~200%</b>) · 가로 폭(<b>40~300%</b>) · 색을 바꾸면 <b>그 문구만</b> 바뀝니다. <b>가로 폭</b>을 넓히면 글씨가 좁게 꺾이지 않고 양옆으로 길게 펼쳐져요. 캔버스에서는 <b>✍️ 글자 이동</b>에서 문구를 하나씩 잡아 끌어 옮겨요.</p>
+        <p class="notice" style="margin-top:10px">문구를 고르고 크기(<b>50~200%</b>) · 가로 폭(<b>40~300%</b>) · 색을 바꾸면 <b>그 문구만</b> 바뀝니다. <b>가로 폭</b>을 넓히면 글씨가 좁게 꺾이지 않고 양옆으로 길게 펼쳐져요. 캔버스에서는 <b>✍️ 글자·로고</b>에서 문구와 로고를 하나씩 잡아 끌어 옮겨요.</p>
       </div>
     </div>
 
@@ -993,6 +997,7 @@
       <div class="mini-actions">
         <button class="btn small gold" id="logoPickBtn" type="button">로고 올리기</button>
         <button class="btn small ghost" id="logoClearBtn" type="button">로고 지우기</button>
+        <button class="btn small ghost" id="logoResetPos" type="button">로고 위치 초기화</button>
         <span class="hintline">PNG · JPG · SVG</span>
       </div>
       <div class="seg" id="posSeg" style="margin-top:9px">
@@ -1003,6 +1008,7 @@
         <button type="button" data-v="br">우하</button>
       </div>
       <p class="notice">네모난 로고는 <b>원형 마크</b>가 동그랗게 잘라 쓰고, 가로로 긴 상호는 <b>가로형 상호</b>가 잘 맞아요. 배경이 투명한 PNG를 올리면 가장 깔끔합니다.</p>
+      <p class="notice">로고는 캔버스 아래 <b>✍️ 글자·로고</b> 모드에서 마우스·손가락으로 <b>끌어 옮길 수 있어요</b>. 끌어 놓은 자리는 그대로 저장되고, <b>로고 위치 초기화</b>를 누르면 원래 모서리 자리로 돌아갑니다.</p>
     </div>
 
   </section>
@@ -1026,7 +1032,7 @@
       <li><b>1</b><div><h3>도장 이름·로고 넣기</h3><p><b>01 내 도장</b>에 도장명을 넣고 <b>표지에 넣기</b>를 누르세요. 로고 파일도 바로 올릴 수 있어요.</p></div></li>
       <li><b>2</b><div><h3>사진 올리고 맞추기</h3><p><b>사진 올리기</b>로 아이 사진을 고른 뒤, <b>✋ 사진 이동</b>에서 끌어서 위치를 잡고 크기를 <b>0.4×~3×</b>로 맞춰요.</p></div></li>
       <li><b>3</b><div><h3>아이만 콕 찍어 컬러로</h3><p><b>✨ 인물 콕</b>에서 컬러로 남길 아이를 사진에서 콕 누르면 그 아이만 컬러, 나머지는 흑백. 여러 명은 이어서 누르고 <b>🖌️ 브러시</b>로 다듬어요. <b>👥 인물 전체</b>는 한 번에 전부.</p></div></li>
-      <li><b>4</b><div><h3>배경 그라데이션·글자 배치</h3><p><b>05 배경·글자 배치</b>에서 그라데이션 모양·색·세기를 바꾸고, <b>✍️ 글자 이동</b>에서 제목·인용구를 끌어다 아이 얼굴을 피해 옮겨요.</p></div></li>
+      <li><b>4</b><div><h3>배경 그라데이션·글자 배치</h3><p><b>05 배경·글자 배치</b>에서 그라데이션 모양·색·세기를 바꾸고, <b>✍️ 글자·로고</b>에서 제목·인용구·로고를 끌어다 아이 얼굴을 피해 옮겨요.</p></div></li>
       <li><b>5</b><div><h3>글씨체·색 고르고 저장</h3><p>글씨체(내 폰트 파일도 가능)와 색, <b>가로 폭</b>을 고르고 <b>PNG 저장</b>을 누르면 <b>1080×1350</b> 고화질 표지가 완성돼요.</p></div></li>
     </ol>
     <div class="help-act"><button class="btn primary" id="helpOk" type="button">알겠어요</button></div>
@@ -1143,6 +1149,8 @@
     brand: { name: '가람슬기 다온태권도', en: '', where: '경기 남양주시 진접읍' },
     logo: 'round',
     logoPos: 'auto',
+    logoX: 0,                          /* 로고를 마우스·터치로 끌어 옮긴 가로 오프셋(px) — 0이면 모서리 기본 자리 */
+    logoY: 0,
     colorMode: 'original',
     zoom: 1,
     panX: 0,
@@ -1468,14 +1476,27 @@
   /* ============================================================
      공통 표지 요소
      ============================================================ */
-  /* ---------- 로고 ---------- */
+  /* ---------- 로고 ----------
+     자리 = 모서리 기본 자리(자동/좌상·우상·좌하·우하) + 사용자가 끌어 옮긴 오프셋(logoX·logoY).
+     오프셋이 0이면 예전 그대로 그 모서리에 그려진다(예전 저장값과 하위 호환).
+     글자 이동 모드에서 로고를 마우스·터치로 잡아 끌면 이 오프셋이 바뀌고,
+     새로고침·PNG 저장에도 그 자리가 그대로 남는다. */
+  var LOGO_X_MIN = -1000, LOGO_X_MAX = 1000;
+  var LOGO_Y_MIN = -1100, LOGO_Y_MAX = 1100;
+
   function logoAutoPos(){
     if (state.logoPos && state.logoPos !== 'auto') return state.logoPos;
     if (state.template === 'sports') return 'br';
     return 'br';
   }
 
-  function logoBox(){
+  function logoOffset(){
+    var x = parseFloat(state.logoX), y = parseFloat(state.logoY);
+    return [isFinite(x) ? x : 0, isFinite(y) ? y : 0];
+  }
+
+  /* 모서리 기본 자리 — 오프셋을 빼고 계산한다 */
+  function logoBaseBox(){
     var pos = logoAutoPos();
     var margin = 72;
     var cx, cy;
@@ -1496,9 +1517,47 @@
     return { type: 'round', cx: cx, cy: cy, r: R, pos: pos };
   }
 
+  /* 실제로 그리는 자리 — 기본 자리 + 끌어 옮긴 오프셋 */
+  function logoBox(){
+    var b = logoBaseBox();
+    var o = logoOffset();
+    b.cx += o[0];
+    b.cy += o[1];
+    return b;
+  }
+
+  /* 글자 이동 모드에서 잡을 로고 영역 — 그려진 자리와 똑같이 잡는다.
+     (원형은 흰 원 반지름 그대로, 가로형은 흰 판 + 여백까지) */
+  var LOGO_HIT = null;
+  function logoHitBox(box){
+    if (state.logo === 'none') return null;
+    box = box || logoBox();
+    if (box.type === 'round'){
+      if (!(LOGO.round && LOGO.round.complete && LOGO.round.naturalWidth)) return null;
+      return { round: true, cx: box.cx, cy: box.cy, r: box.r,
+               x: box.cx - box.r, y: box.cy - box.r, w: box.r * 2, h: box.r * 2 };
+    }
+    if (!(LOGO.long && LOGO.long.complete && LOGO.long.naturalWidth)) return null;
+    var pad = 16;
+    return { round: false, cx: box.cx, cy: box.cy,
+             x: box.cx - box.w / 2 - pad, y: box.cy - box.h / 2 - pad,
+             w: box.w + pad * 2, h: box.h + pad * 2 };
+  }
+  function logoHitAt(x, y){
+    var b = LOGO_HIT;
+    if (!b) return false;
+    if (b.round){
+      var dx = x - b.cx, dy = y - b.cy;
+      return (dx * dx + dy * dy) <= Math.pow(b.r + 12, 2);
+    }
+    return x >= b.x - 8 && x <= b.x + b.w + 8 && y >= b.y - 8 && y <= b.y + b.h + 8;
+  }
+
   function drawLogo(ctx){
+    LOGO_HIT = null;
     if (state.logo === 'none') return;
     var box = logoBox();
+    if (state.mode === 'text') LOGO_HIT = logoHitBox(box);
     ctx.save();
     if (box.type === 'round' && LOGO.round && LOGO.round.complete && LOGO.round.naturalWidth){
       var R = box.r, c = box.cx, cy = box.cy;
@@ -1689,7 +1748,7 @@
      덩어리마다 자리(x·y) · 크기(size %) · 색(color)을 따로 저장한다.
      ============================================================ */
   var TEXT_PARTS = ['header', 'badge', 'title', 'subtitle', 'quote', 'body', 'footer'];
-  var PART_LABEL = { header: '상단', badge: '배지', title: '제목', subtitle: '부제', quote: '인용구', body: '본문', footer: '하단' };
+  var PART_LABEL = { header: '상단', badge: '배지', title: '제목', subtitle: '부제', quote: '인용구', body: '본문', footer: '하단', logo: '로고' };
 
   /* 이동 범위 — 1080×1350 캔버스 어디로든 옮길 수 있게 넓게 잡는다.
      글자 덩어리는 템플릿마다 시작 자리가 달라서(왼쪽 62~72 · 오른쪽 정렬 1008 · 가운데 540,
@@ -1715,9 +1774,12 @@
     return state.textStyles;
   }
   function partStyle(part){
+    /* 'logo' 는 문구가 아니라 끌어 옮기는 로고 — 크기·색은 문구 것과 섞지 않는다 */
+    if (part === 'logo') return LOGO_STYLE_PLACEHOLDER;
     ensureTextStyles();
     return state.textStyles[part] || state.textStyles.title;
   }
+  var LOGO_STYLE_PLACEHOLDER = { x: 0, y: 0, size: 100, width: 100, color: 'template' };
   function partK(part){
     var z = parseFloat(partStyle(part).size);
     if (!isFinite(z) || z <= 0) z = 100;
@@ -1755,7 +1817,7 @@
   var HIT = {};
   var HIT_PAD = 14;
 
-  function clearHit(){ HIT = {}; }
+  function clearHit(){ HIT = {}; LOGO_HIT = null; }
   function markHit(part, x, y, w, h){
     var o = partOffset(part);
     var box = { x: x + o[0] - HIT_PAD, y: y + o[1] - HIT_PAD, w: w + HIT_PAD * 2, h: h + HIT_PAD * 2 };
@@ -1914,7 +1976,9 @@
      (로고는 글자보다 나중에 그려져 겹치면 글자가 가려진다) */
   function logoBottomTop(){
     if (state.logo === 'none') return null;
-    var b = logoBox();
+    /* 모서리 기본 자리로 계산한다 — 로고를 끌어 옮겨도 문구 배치는 그대로 두어
+       표지가 제멋대로 출렁이지 않게 한다 */
+    var b = logoBaseBox();
     if (b.pos !== 'bl' && b.pos !== 'br') return null;
     return b.cy - (b.type === 'round' ? b.r : b.h / 2);
   }
@@ -2644,6 +2708,33 @@
         ctx.setLineDash([13, 10]);
       }
     }
+    /* 로고도 같은 모드에서 잡아 끌 수 있다 — 실제 그려진 영역 그대로 점선 테두리 */
+    if (LOGO_HIT){
+      var lb = LOGO_HIT;
+      var onL = state.text.target === 'logo';
+      ctx.shadowColor = 'rgba(0,0,0,.55)';
+      ctx.shadowBlur = 5;
+      ctx.strokeStyle = onL ? 'rgba(203,168,91,.98)' : 'rgba(255,255,255,.66)';
+      ctx.beginPath();
+      if (lb.round) ctx.arc(lb.cx, lb.cy, lb.r + 8, 0, Math.PI * 2);
+      else ctx.rect(lb.x - 8, lb.y - 8, lb.w + 16, lb.h + 16);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      if (onL){
+        ctx.setLineDash([]);
+        var llabel = PART_LABEL.logo || '로고';
+        setFont(ctx, '700', 20, F.sans);
+        var ltw = ctx.measureText(llabel).width + 22;
+        var lx = lb.round ? lb.cx - lb.r : lb.x - 8;
+        var ly = (lb.round ? lb.cy - lb.r : lb.y - 8) - 34;
+        roundRectPath(ctx, lx, ly, ltw, 28, 6);
+        ctx.fillStyle = 'rgba(203,168,91,.98)';
+        ctx.fill();
+        ctx.fillStyle = '#121b29';
+        ctx.fillText(llabel, lx + 11, ly + 21);
+        ctx.setLineDash([13, 10]);
+      }
+    }
     ctx.restore();
   }
 
@@ -2770,7 +2861,10 @@
       toast('표지에 넣을 로고 이미지를 올려 주세요');
     }
   });
-  bindSeg(posSeg, 'logoPos', null);
+  bindSeg(posSeg, 'logoPos', function(){
+    /* 모서리를 다시 고르면 끌어 둔 자리는 풀고 그 모서리 기본 자리로 둔다 */
+    if (state.logoX || state.logoY) resetLogoPos(true);
+  });
 
   function syncColorPanels(){
     var painting = state.colorMode === 'brush' && state.mode === 'paint';
@@ -2939,23 +3033,52 @@
     return Math.max(min, Math.min(max, Math.round(v)));
   }
   function currentPart(){
+    if (state.text.target === 'logo') return 'logo';
     return (TEXT_PARTS.indexOf(state.text.target) >= 0) ? state.text.target : 'title';
   }
+  function logoSelected(){ return state.text.target === 'logo'; }
   function textCurrent(){
     var st = partStyle(currentPart());
     return { x: parseFloat(st.x) || 0, y: parseFloat(st.y) || 0 };
   }
+  function logoCurrent(){
+    var o = logoOffset();
+    return { x: o[0], y: o[1] };
+  }
+  function currentXY(){ return logoSelected() ? logoCurrent() : textCurrent(); }
   function syncTextUI(){
-    var cur = textCurrent();
-    if ($('textX')) $('textX').value = String(cur.x);
-    if ($('textY')) $('textY').value = String(cur.y);
+    var onLogo = logoSelected();
+    var cur = onLogo ? logoCurrent() : textCurrent();
+    if ($('textX')){ $('textX').value = String(cur.x); $('textX').min = String(onLogo ? LOGO_X_MIN : TEXT_X_MIN); $('textX').max = String(onLogo ? LOGO_X_MAX : TEXT_X_MAX); }
+    if ($('textY')){ $('textY').value = String(cur.y); $('textY').min = String(onLogo ? LOGO_Y_MIN : TEXT_Y_MIN); $('textY').max = String(onLogo ? LOGO_Y_MAX : TEXT_Y_MAX); }
     if ($('textXVal')) $('textXVal').textContent = String(cur.x);
     if ($('textYVal')) $('textYVal').textContent = String(cur.y);
+    /* 로고를 잡았을 때는 글씨 크기 슬라이더 대신 옮기는 안내를 보여 준다 */
+    if ($('textSizeRow')) $('textSizeRow').hidden = onLogo;
+    if ($('textLogoHint')) $('textLogoHint').hidden = !onLogo;
+    if ($('textXLab')) $('textXLab').textContent = onLogo ? '로고 좌우' : '좌우';
+    if ($('textYLab')) $('textYLab').textContent = onLogo ? '로고 위아래' : '위아래';
   }
   function setTextOffset(x, y, silent){
+    if (logoSelected()){ setLogoOffset(x, y, silent); return; }
     var st = partStyle(currentPart());
     st.x = textClamp(x, TEXT_X_MIN, TEXT_X_MAX);
     st.y = textClamp(y, TEXT_Y_MIN, TEXT_Y_MAX);
+    syncTextUI();
+    render();
+    if (!silent) saveSoon();
+  }
+  /* 로고 자리 옮기기 — 모서리 기본 자리에서부터의 오프셋을 저장한다 */
+  function setLogoOffset(x, y, silent){
+    state.logoX = textClamp(x, LOGO_X_MIN, LOGO_X_MAX);
+    state.logoY = textClamp(y, LOGO_Y_MIN, LOGO_Y_MAX);
+    syncTextUI();
+    render();
+    if (!silent) saveSoon();
+  }
+  function resetLogoPos(silent){
+    state.logoX = 0;
+    state.logoY = 0;
     syncTextUI();
     render();
     if (!silent) saveSoon();
@@ -2970,9 +3093,17 @@
     render();
     if (!silent) saveSoon();
   }
-  $('textX').addEventListener('input', function(){ setTextOffset(this.value, textCurrent().y); });
-  $('textY').addEventListener('input', function(){ setTextOffset(textCurrent().x, this.value); });
+  $('textX').addEventListener('input', function(){ var c = currentXY(); setTextOffset(this.value, c.y); });
+  $('textY').addEventListener('input', function(){ var c = currentXY(); setTextOffset(c.x, this.value); });
   $('textReset').addEventListener('click', function(){ resetTextOffsets(false); toast('글자 위치를 모두 초기화했어요'); });
+  ['logoResetPos', 'textLogoReset'].forEach(function(id){
+    var b = $(id);
+    if (!b) return;
+    b.addEventListener('click', function(){
+      resetLogoPos(false);
+      toast('로고를 제자리(모서리)로 돌렸어요');
+    });
+  });
   $('moveTitleBtn').addEventListener('click', function(){
     state.text.target = 'title';
     setMode('text');
@@ -3248,7 +3379,7 @@
       if (m === 'pan') toast('사진을 끌어 상하좌우로 움직여 보세요');
       else if (m === 'focus') toast('사진을 눌러 컬러로 살릴 자리를 정하세요');
       else if (m === 'pin') toast('컬러로 남길 아이를 사진에서 콕 눌러 주세요');
-      else if (m === 'text') toast('옮길 글자를 잡아 끌어 보세요');
+      else if (m === 'text') toast('옮길 글자나 로고를 잡아 끌어 보세요');
       else toast('흑백 사진 위를 칠하면 컬러로 살아나요');
     }
   }
@@ -3620,7 +3751,9 @@
     [partChipsWrap, textPartChipsWrap].forEach(function(wrapEl){
       if (!wrapEl) return;
       wrapEl.innerHTML = '';
-      TEXT_PARTS.forEach(function(p){
+      /* 캔버스 아래 이동 바에는 문구 일곱 개 + 로고를 함께 둔다 (05 문구 패널은 글자만) */
+      var parts = (wrapEl === textPartChipsWrap) ? TEXT_PARTS.concat(['logo']) : TEXT_PARTS;
+      parts.forEach(function(p){
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip';
@@ -3633,7 +3766,11 @@
     });
   }
   function setPart(p, silent){
-    state.text.target = (TEXT_PARTS.indexOf(p) >= 0) ? p : 'title';
+    if (p === 'logo' && state.logo === 'none'){
+      toast('먼저 07 로고에서 원형·가로형 로고를 골라 주세요');
+      return;
+    }
+    state.text.target = (p === 'logo' || TEXT_PARTS.indexOf(p) >= 0) ? p : 'title';
     syncTextStyleUI();
     render();
     if (!silent) saveSoon();
@@ -3641,6 +3778,8 @@
   function syncTextStyleUI(){
     var p = currentPart();
     var st = partStyle(p);
+    /* 05 문구 패널은 문구용이다 — 로고를 잡았을 때는 지난 문구 이름을 그대로 두지 않고 '문구'로 둔다 */
+    var lab = (p === 'logo') ? '문구' : PART_LABEL[p];
     [partChipsWrap, textPartChipsWrap].forEach(function(wrapEl){
       if (!wrapEl) return;
       var bs = wrapEl.querySelectorAll('button[data-part]');
@@ -3652,19 +3791,20 @@
     var pct = Math.round(parseFloat(st.size) || 100);
     if ($('partSize')) $('partSize').value = String(pct);
     if ($('partSizeVal')) $('partSizeVal').textContent = pct + '%';
-    if ($('partSizeLab')) $('partSizeLab').textContent = PART_LABEL[p] + ' 글씨 크기';
+    if ($('partSizeLab')) $('partSizeLab').textContent = lab + ' 글씨 크기';
     if ($('textPartSize')) $('textPartSize').value = String(pct);
     if ($('textPartSizeVal')) $('textPartSizeVal').textContent = pct + '%';
     var wpct = Math.round(partWidthK(p) * 100);
     if ($('partWidth')) $('partWidth').value = String(wpct);
     if ($('partWidthVal')) $('partWidthVal').textContent = wpct + '%';
-    if ($('partWidthLab')) $('partWidthLab').textContent = PART_LABEL[p] + ' 가로 폭';
+    if ($('partWidthLab')) $('partWidthLab').textContent = lab + ' 가로 폭';
     if ($('haloChip')) $('haloChip').setAttribute('aria-pressed', state.textHalo === false ? 'false' : 'true');
     syncColorSwatches();
     syncTextUI();
   }
   function setPartSize(v){
     var p = currentPart();
+    if (p === 'logo') return;                      /* 로고는 크기를 바꾸지 않는다 */
     var z = parseFloat(v);
     if (!isFinite(z)) z = 100;
     partStyle(p).size = Math.max(50, Math.min(200, Math.round(z)));
@@ -3679,6 +3819,7 @@
   /* 가로 폭 — 문구마다 40~300%. 드래그하는 대로 줄바꿈 폭이 실제로 넓어진다 */
   function setPartWidth(v){
     var p = currentPart();
+    if (p === 'logo') return;
     var w = parseFloat(v);
     if (!isFinite(w)) w = 100;
     partStyle(p).width = Math.max(40, Math.min(300, Math.round(w)));
@@ -3743,6 +3884,7 @@
   }
   function setPartColor(c){
     var p = currentPart();
+    if (p === 'logo') return;
     partStyle(p).color = c || 'template';
     syncTextStyleUI();
     syncInkSeg();
@@ -3765,6 +3907,7 @@
     var reset = $('partReset');
     if (reset) reset.addEventListener('click', function(){
       var p = currentPart();
+      if (p === 'logo'){ resetLogoPos(false); toast('로고를 제자리로 돌렸어요'); return; }
       state.textStyles[p] = newTextStyle();
       syncTextStyleUI();
       render();
@@ -3807,8 +3950,19 @@
       return;
     }
     if (mode === 'text'){
+      /* 로고는 문구 위에 그려지므로, 겹친 곳을 누르면 로고가 먼저 잡힌다.
+         문구만 있는 곳을 누르면 그 문구가 잡힌다. */
+      if (logoHitAt(p.x, p.y)){
+        state.text.target = 'logo';
+        drag = { mode: 'logo', last: p, start: p, moved: false };
+        try { wrap.setPointerCapture(e.pointerId); } catch(err){}
+        syncTextStyleUI();
+        render();
+        e.preventDefault();
+        return;
+      }
       var hit = hitAt(p.x, p.y);
-      if (!hit){ toast('옮길 글자를 눌러 주세요'); return; }
+      if (!hit){ toast('옮길 글자나 로고를 눌러 주세요'); return; }
       state.text.target = hit;
       drag = { mode: 'text', target: hit, last: p, start: p };
       try { wrap.setPointerCapture(e.pointerId); } catch(err){}
@@ -3868,6 +4022,13 @@
       var cur = textCurrent();
       setTextOffset(cur.x + (p.x - drag.last.x), cur.y + (p.y - drag.last.y), true);
       drag.last = p;
+    } else if (drag.mode === 'logo'){
+      /* 로고도 같은 방식 — 마우스·터치 어느 쪽으로 끌어도 따라온다 */
+      var curL = logoCurrent();
+      var lx = curL.x + (p.x - drag.last.x), ly = curL.y + (p.y - drag.last.y);
+      if (Math.abs(lx - curL.x) + Math.abs(ly - curL.y) > 0.01) drag.moved = true;
+      setLogoOffset(lx, ly, true);
+      drag.last = p;
     } else {
       var st = STROKES[STROKES.length - 1];
       if (!st) return;
@@ -3896,7 +4057,10 @@
   function endDrag(e){
     if (!drag) return;
     wrap.classList.remove('dragging');
-    if (drag.mode === 'pan' || drag.mode === 'text') { saveSoon(); }
+    if (drag.mode === 'pan' || drag.mode === 'text' || drag.mode === 'logo') { saveSoon(); }
+    if (drag.mode === 'logo' && drag.moved){
+      toast('로고를 옮겼어요 · [로고 초기화]로 제자리로 되돌릴 수 있어요');
+    }
     drag = null;
   }
   wrap.addEventListener('pointerup', endDrag);
@@ -3979,6 +4143,8 @@
       brand: state.brand,
       logo: state.logo,
       logoPos: state.logoPos,
+      logoX: state.logoX,
+      logoY: state.logoY,
       colorMode: state.colorMode,
       zoom: state.zoom,
       panX: state.panX,
@@ -4081,6 +4247,11 @@
           state.titleScale = Math.max(0.6, Math.min(1.6, num(obj.titleScale, 1)));
         } else if (k === 'mode'){
           if (obj.mode === 'pan' || obj.mode === 'focus' || obj.mode === 'paint'){ state.mode = obj.mode; modeLoaded = true; }
+        } else if (k === 'logoX' || k === 'logoY'){
+          /* 예전 저장값에는 없다 — 없으면 제자리(0) */
+          var lv = num(obj[k], 0);
+          if (k === 'logoX') state.logoX = textClamp(lv, LOGO_X_MIN, LOGO_X_MAX);
+          else state.logoY = textClamp(lv, LOGO_Y_MIN, LOGO_Y_MAX);
         } else if (k === 'zoom' || k === 'panX' || k === 'panY' || k === 'brushSize'){
           state[k] = num(obj[k], state[k]);
         } else if (k === 'template'){
@@ -5240,6 +5411,15 @@
       return st;
     },
     textParts: function(){ return TEXT_PARTS.slice(); },
+    /* 로고 자리 — 확인·자동 시험용 */
+    logoBox: function(){ return logoBox(); },
+    logoBaseBox: function(){ return logoBaseBox(); },
+    logoOffset: function(){ return logoCurrent(); },
+    logoHit: function(){ return LOGO_HIT; },
+    logoAt: function(x, y){ return logoHitAt(x, y); },
+    setLogoOffset: function(x, y){ setLogoOffset(x, y); return logoBox(); },
+    resetLogoPos: function(){ resetLogoPos(false); return logoBox(); },
+    logoVariants: function(){ return { round: !!LOGO.round, long: !!LOGO.long, src: !!LOGO.src }; },
     ui: {
       setMode: setMode,
       syncFrame: syncFrameUI,

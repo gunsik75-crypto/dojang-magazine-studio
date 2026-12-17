@@ -4868,12 +4868,18 @@
     });
   }
 
-  /* 그 CDN 에서 wasm 로더 파일을 실제로 받을 수 있는지 앞 1KB만 확인한다.
-     번들은 열렸는데 /wasm 이 막힌 경우를 여기서 걸러 다음 CDN으로 넘어간다. */
+  /* 그 주소에서 wasm 로더 파일을 실제로 받을 수 있는지 확인한다.
+     번들은 열렸는데 /wasm 이 막힌 경우를 여기서 걸러 다음 주소로 넘어간다.
+
+     ⚠️ Range 헤더로 앞 1KB만 받으면 안 된다 — GitHub Pages 가 206(부분 응답)으로 답하는데,
+     브라우저가 그 잘린 1KB 를 캐시해 두면 이어서 MediaPipe 가 같은 주소를 <script> 로 부를 때
+     잘린 파일이 실행되어 `Unexpected end of input` → `ModuleFactory not set.` 으로 실패한다.
+     그래서 Range 없이 no-store 로 받고, 본문은 읽지 않고 끊는다(있나는 응답 코드로만 본다). */
   function aiCheckWasm(base){
     var url = base + '/wasm/vision_wasm_internal.js';
-    return fetch(url, { mode: 'cors', headers: { Range: 'bytes=0-1023' } }).then(function(r){
-      if (!(r.ok || r.status === 206)) throw new Error('wasm 로더 HTTP ' + r.status);
+    return fetch(url, { mode: 'cors', cache: 'no-store' }).then(function(r){
+      try { if (r.body && r.body.cancel) r.body.cancel(); } catch (e){}
+      if (!r.ok) throw new Error('wasm 로더 HTTP ' + r.status);
       return true;
     });
   }

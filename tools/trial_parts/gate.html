@@ -1,0 +1,37 @@
+<div class="trial-gate" id="trialGate" hidden>
+  <div class="tg-card" role="dialog" aria-modal="true" aria-labelledby="tgTitle">
+    <p class="tg-kicker">DOJANG MAGAZINE STUDIO · 4-DAY TRIAL</p>
+    <span class="tg-mark" aria-hidden="true"></span>
+    <h2 id="tgTitle">체험 코드를 넣어 주세요</h2>
+    <p class="tg-sub">받으신 코드를 넣으면 표지 6종과 모든 기능을 <b>4일 동안 그대로</b> 쓸 수 있어요. 코드 하나로 <b>PC와 폰 2대</b>까지 같은 4일을 쓸 수 있고, 사진은 브라우저 밖으로 나가지 않습니다.</p>
+    <form class="tg-form" id="tgForm" autocomplete="off" novalidate>
+      <input class="tg-input" id="tgCode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="24" placeholder="DAON-2027-XXXX" aria-label="체험 코드" />
+      <button class="btn primary tg-btn" id="tgSubmit" type="submit">체험 시작</button>
+    </form>
+    <p class="tg-msg" id="tgMsg" role="status" aria-live="polite"></p>
+    <div class="tg-foot">
+      <span>코드 하나 = 기기 2대(PC·폰) · 4일</span>
+      <a id="tgContact" href="#" hidden>정식판 문의</a>
+    </div>
+  </div>
+</div>
+
+<div class="help-modal trial-modal" id="trialModal" hidden>
+  <div class="help-backdrop" data-trial-close="1"></div>
+  <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="trialModalTitle">
+    <button class="help-x" id="trialModalClose" type="button" aria-label="닫기">✕</button>
+    <p class="help-kicker">TRIAL ENDED · 4 DAYS</p>
+    <h2 id="trialModalTitle">체험 4일이 끝났습니다</h2>
+    <p class="help-sub">표지와 편집 화면은 계속 볼 수 있지만, <b>PNG 저장</b>은 정식판에서 열립니다.</p>
+    <ul class="trial-list">
+      <li><span aria-hidden="true">🔒</span><div><b>잠긴 것</b> — PNG 저장(1080×1350), 내려받기</div></li>
+      <li><span aria-hidden="true">👀</span><div><b>그대로 되는 것</b> — 표지 6종, 사진·AI 인물 컬러, 글씨·로고 편집, 미리보기</div></li>
+    </ul>
+    <p class="help-note" id="trialModalNote">정식판은 워터마크 없이 저장되고, 도장마다 따로 쓸 수 있습니다.</p>
+    <div class="help-act">
+      <a class="btn primary" id="trialBuy" href="#" hidden>정식판 문의</a>
+      <button class="btn" id="trialOk" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+

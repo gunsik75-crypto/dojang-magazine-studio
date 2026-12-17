@@ -16,6 +16,15 @@
 - 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** · GitHub Pages (`Deploy from a branch` · `main` · `/ (root)` · HTTPS).
 - `main`에 푸시하면 1~2분 뒤 자동 배포됩니다. 워크플로 파일·추가 설정은 필요 없습니다.
 
+### 2026-12-17 업그레이드 (정식판·체험판 동시 반영)
+
+- **✨ 인물 콕 찍기**: MediaPipe `InteractiveSegmenter`(magic_touch) — 여러 명 사진에서 누른 아이 1명만 컬러. `👥 인물 전체`는 `ImageSegmenter`(selfie_multiclass).
+- **배경 그라데이션 자유 조절**: 모양 7종 × 색 7종(직접 고르기 포함) × 세기 0~100%. 템플릿을 바꿔도 유지, `템플릿 기본값`으로 복귀.
+- **✍️ 글자 이동**: 제목·인용구 블록을 캔버스에서 직접 드래그(점선 테두리는 미리보기 전용, PNG에는 미포함) + 좌우/위아래 슬라이더.
+- **내 폰트**: .ttf/.otf/.woff2 업로드 → `FontFace`로 즉시 적용(제목·부제·인구), localStorage에 보관(2MB 이하).
+- **6종 템플릿 디자인 업그레이드**: 헤더(도장명 × 날짜 — 얇은 선 — VOL), 하단 저작권 문구, 원본 표지 6장에 가깝게 재배치.
+- **빌드**: 정식판 원본을 고친 뒤 `python3 tools/sync_trial.py` → `python3 build_trial.py` → `python3 build.py`.
+
 ### 4일 체험판
 
 - 파일: `trial.html` + `trial-config.js` (+ 단일 파일판용 `build_trial.py`)

@@ -2,12 +2,42 @@
 
 이 앱은 정적 파일 하나(`index.html`) + 샘플 이미지 하나입니다. 서버·빌드·로그인이 필요 없습니다.
 
-## 지금 상태 (2026-12-11 21:00) — 배포 완료
+## 지금 상태 (2026-12-17) — 4일 체험판 추가, **아직 푸시 전**
+
+> 아래 `trial.html` 푸시는 관장님 확인 후 진행합니다. 아직 공개 저장소에 올라가지 않았습니다.
+
+### 4일 체험판 (새로 추가)
+
+- 파일: `trial.html` + `trial-config.js` (+ `build_trial.py`)
+- 올린 뒤 주소: **https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html**
+- 올리는 명령:
+
+```bash
+cd projects/dojang-magazine-studio
+git add trial.html trial-config.js build_trial.py README.md DEPLOY.md
+git commit -m "4일 체험판: 코드 게이트 + Apps Script 중앙 확인 + 만료 시 저장 잠금"
+git push
+```
+
+- 올린 뒤 확인:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/trial.html
+curl -s -o /dev/null -w "%{http_code}\n" https://gunsik75-crypto.github.io/dojang-magazine-studio/trial-config.js
+```
+
+- 코드 확인 서버(구글 Apps Script 웹앱)는 **이미 배포되어 살아 있습니다**:
+  `https://script.google.com/macros/s/AKfycbznN82ox-I5Aig7R_8Kky7nXN_21BMo2PcDP3oefsUZ10Y6JZVsQIh5bnzQq0LVKgIwNQ/exec`
+  (프로젝트 이름 `도장매거진 체험코드 서버` · 실행: 나 · 액세스: 모든 사용자)
+- 체험 코드 20개와 운영 안내: `downloads/매거진-스튜디오-체험판-운영/`
+  (**공개 저장소에 올리지 마세요**)
+
+### 기존 정식판·데모
 
 - 공개 저장소 **`gunsik75-crypto/dojang-magazine-studio`** 의 `main` 브랜치에 소스가 올라가 있고,
   **GitHub Pages** 가 켜져 있습니다 (`Deploy from a branch` · `main` · `/ (root)` · HTTPS 사용).
 - 정식판: https://gunsik75-crypto.github.io/dojang-magazine-studio/ → **200 OK**
-- 체험판: https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html → **200 OK**
+- 체험판(데모): https://gunsik75-crypto.github.io/dojang-magazine-studio/demo.html → **200 OK**
 - 최근 반영(`4090fde`): 사진 **0.4× 축소** · 캔버스 아래 **🔍 사진 크기 퀵 바**(`#panBar`) · 헤더 **❓ 사용법** 모달
 - 이제 `main`에 푸시할 때마다 GitHub이 자동으로 다시 배포합니다. 워크플로 파일·추가 설정은 필요 없습니다.
 

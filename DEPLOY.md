@@ -57,6 +57,18 @@
   - 웹앱 ZIP 풀어서 로컬 http → 👥 1.9초 · ✨ 2명 성공, 요청은 `assets/ai` 뿐 → `ai-selfhosted-webapp-zip.png`
 - 참고: 같은 이유로 `cdn.jsdelivr.net` 에서 받던 **Pretendard 글꼴 CSS** 도 막혀 시스템 글꼴로 보입니다(기능·AI와 무관, 다음에 자체 호스팅 검토).
 
+### 2026-12-17 네 번째 수정 — 문구 겹침·로고 가림·예전 저장값의 어두운 띠 (6c1be05)
+
+증상(관장님 캡처·렌더 확인): ①아래쪽 `본문`·`인용구`·`하단문구`·`저작권`이 서로 겹치고 ②우하단 다온 원형 로고가 `인용구`를 덮고 ③업그레이드 전에 저장한 사용자는 아래쪽 어두운 띠가 사라져 밝은 사진 위에서 금색·흰 글씨가 읽히지 않음.
+
+- `logoBottomTop()` · `bottomClear()` 도우미 추가 — 아래쪽(좌하단·우하단)에 로고가 있으면 글자가 로고 위에서 끝난다.
+- **CHALLENGE**: 인용구 줄을 먼저 계산해 `qBottom = bottomClear(1156)` 으로 올리고, 금색 밑줄도 그 위로(`qRuleY`). 본문은 인용구 위에서 끝나게(`bLast = min(872+…, qTop-26)`).
+- **SPORTS**: 아래쪽 로고가 있으면 인용구·본문 기둥을 통째로 위로(`top = 762`).
+- **GROWTH·COURAGE·FOCUS·SPORTS·PASSION**: 제목 아래 부제 간격 +28~34px, COURAGE 본문도 부제 아래로(+32px).
+- **예전 저장값 호환**: 저장값에 `frame` 키가 없으면 `{pos:'both', tone:'navy', strength:86}` 로 되살린다(`loadSettings` 의 `LEGACY_FRAME`). 업그레이드 전 표지와 같은 위·아래 띠.
+- 검증(Playwright, 문구 상자 HIT 로 숫자 확인): 6종 템플릿에서 실제 글자끼리 겹치는 곳 0 — 남은 상자 겹침은 드래그용 여백(HIT_PAD 14)이다. 다온 저장값 그대로 렌더 → `downloads/다온매거진-미니앱-검증/3-수정후-화면.png`, 템플릿별 → `4-수정후-챌린지(기본사진).png` · `5-수정후-스포츠.png`.
+- 반영처: 정식판 원본 → `trial.html`(sync_trial) → `downloads/도장-매거진-스튜디오.html` · `…-체험판.html` · `…-웹앱.zip` · 피클 미니앱 `다온 매거진 스튜디오`.
+
 ### 4일 체험판
 
 - 파일: `trial.html` + `trial-config.js` (+ 단일 파일판용 `build_trial.py`)

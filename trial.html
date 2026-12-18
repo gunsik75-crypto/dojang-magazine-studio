@@ -1009,7 +1009,7 @@
         <button class="btn small ghost" id="moveQuoteBtn" type="button">❝ 인용구 옮기기</button>
         <button class="btn small ghost" id="moveResetBtn" type="button">자리 초기화</button>
       </div>
-      <p class="notice">캔버스 위 <b>✍️ 글자·로고</b> 모드에서 <b>상단·배지·제목·부제·인용구·본문·하단</b>과 <b>도장 로고</b>를 하나씩 잡아 끌면 아이 얼굴을 피해 옮길 수 있어요. 잡은 문구·로고에는 점선 테두리가 보이고, 저장한 PNG에는 점선이 나가지 않습니다.</p>
+      <p class="notice">캔버스 위 <b>✍️ 글자·로고</b> 모드에서 <b>상단·배지·제목·부제·인용구·본문·하단·저작권</b>과 <b>도장 로고</b>를 하나씩 잡아 끌면 아이 얼굴을 피해 옮길 수 있어요. 잡은 문구·로고에는 점선 테두리가 보이고, 저장한 PNG에는 점선이 나가지 않습니다. <b>하단 문구</b>와 <b>하단 저작권 문구</b>는 따로 잡혀 따로 움직·크기·색을 바꿀 수 있어요.</p>
     </div>
 
     <div class="sec">
@@ -1084,9 +1084,11 @@
           <button class="btn small ghost" id="partReset" type="button">이 문구 처음으로</button>
         </div>
         <div class="mini-actions">
-          <button class="chip" id="haloChip" type="button" aria-pressed="true">🖋 글씨 그림자 · 외곽선 (가독성)</button>
+          <button class="chip" id="haloChip" type="button" aria-pressed="true">🖋 이 문구 그림자 · 외곽선</button>
+          <button class="chip" id="haloAllOn" type="button">전체 켜기</button>
+          <button class="chip" id="haloAllOff" type="button">전체 끄기</button>
         </div>
-        <p class="notice" style="margin-top:10px">문구를 고르고 크기(<b>50~200%</b>) · 가로 폭(<b>40~300%</b>) · 색을 바꾸면 <b>그 문구만</b> 바뀝니다. <b>가로 폭</b>을 넓히면 글씨가 좁게 꺾이지 않고 양옆으로 길게 펼쳐져요. 캔버스에서는 <b>✍️ 글자·로고</b>에서 문구와 로고를 하나씩 잡아 끌어 옮겨요.</p>
+        <p class="notice" style="margin-top:10px">문구를 고르고 크기(<b>50~200%</b>) · 가로 폭(<b>40~300%</b>) · 색을 바꾸면 <b>그 문구만</b> 바뀝니다. <b>가로 폭</b>을 넓히면 글씨가 좁게 꺾이지 않고 양옆으로 길게 펼쳐져요. <b>그림자 · 외곽선</b>도 고른 문구만 따로 켜고 끌 수 있어요(<b>전체 켜기·끄기</b>는 한 번에). 캔버스에서는 <b>✍️ 글자·로고</b>에서 문구와 로고를 하나씩 잡아 끌어 옮겨요.</p>
       </div>
     </div>
 
@@ -1666,7 +1668,8 @@
     mode: 'pan',
     frame: null,                       /* null = 템플릿 기본 프레임 */
     text: { target: 'title' },             /* 지금 잡은 문구 덩어리 */
-    textHalo: true,                      /* 글씨 그림자·외곽선 (사진 위 가독성) */
+    textHalo: true,                      /* 글씨 그림자·외곽선 (예전 전체 설정 — 새 저장값은 문구별 textHaloParts 를 먼저 본다) */
+    textHaloParts: null,                 /* 문구 8개(상단·배지·제목·부제·인용구·본문·하단·저작권)마다 그림자·외곽선 켜기/끄기. null 이면 textHalo 값을 따른다 */
     textStyles: {                        /* 문구마다 자리 · 크기 · 가로 폭 · 색 */
       header: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
       badge: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
@@ -1674,7 +1677,8 @@
       subtitle: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
       quote: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
       body: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
-      footer: { x: 0, y: 0, size: 100, width: 100, color: 'template' }
+      footer: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
+      copyright: { x: 0, y: 0, size: 100, width: 100, color: 'template' }
     },
     copyright: 'Copyright © ' + new Date().getFullYear() + ' DOJANG MAGAZINE. All rights reserved.'
   };
@@ -1727,7 +1731,7 @@
     return (state.quoteFont && o && o.fam) ? o.fam : base;
   }
   function customInk(){
-    /* 일곱 덩어리가 모두 같은 색이면 구분선까지 그 색으로 맞춘다(예전 '전체 글씨' 느낌) */
+    /* 여덟 덩어리가 모두 같은 색이면 구분선까지 그 색으로 맞춘다(예전 '전체 글씨' 느낌) */
     ensureTextStyles();
     var first = null;
     for (var i = 0; i < TEXT_PARTS.length; i++){
@@ -1750,8 +1754,13 @@
   }
   function titleShadowOn(ctx, blur, alpha, part){
     ctx._halo = null;
+    if (part && !haloPartOn(part)){ shadowOff(ctx); return; }
     var c = part ? partColor(part) : customInk();
-    if (lightTheme()){ shadowOff(ctx); return; }
+    if (lightTheme()){
+      /* 밝은 바탕의 제목·배지 — 진한 글씨라 이미 읽히지만, 그림자·외곽선을 켠 문구에는 옅은 그림자를 준다 */
+      shadowOn(ctx, 10, Math.min(0.32, (alpha == null ? 0.34 : alpha) * 0.8), 3);
+      return;
+    }
     if (c && hexLum(c) > 0.55){ shadowOn(ctx, 18, Math.min(0.3, (alpha == null ? 0.42 : alpha) * 0.7), 3); return; }
     if (c && hexLum(c) < 0.45){
       ctx.shadowColor = 'rgba(247,242,231,.55)';
@@ -1764,12 +1773,13 @@
 
   /* 사진 위 작은 글씨가 읽히게 하는 후광 — 글씨가 밝으면 어두운 후광, 어두우면 흰 후광.
      글씨 뒤에 같은 톤의 얇은 외곽선을 한 겹 깔아 흰 도복·밝은 바닥 위에서도 또렷하게 읽힌다.
-     (문구 꾸미기 패널의 ‘글씨 그림자 · 외곽선’으로 끌 수 있다) */
-  function haloOn(ctx, part){
+     (문구 꾸미기 패널에서 문구마다 따로 켜고 끈다 — haloPartOn(part)) */
+  function haloOn(ctx, part, ink){
     ctx._halo = null;
-    if (state.textHalo === false){ shadowOff(ctx); return; }
+    if (!haloPartOn(part)){ shadowOff(ctx); return; }
     var c = part ? partColor(part) : ((customInk() && allInk()) ? customInk() : null);
-    var lightInk = c ? (hexLum(c) > 0.55) : !lightTheme();
+    var probe = c || ink || null;
+    var lightInk = probe ? (hexLum(probe) > 0.55) : !lightTheme();
     ctx.shadowColor = lightInk ? 'rgba(5,8,14,.8)' : 'rgba(255,255,255,.96)';
     ctx.shadowBlur = lightInk ? 10 : 11;
     ctx.shadowOffsetY = 0;
@@ -2243,11 +2253,28 @@
   }
 
   /* ============================================================
-     문구 7덩어리 — 상단 · 배지 · 제목 · 부제 · 인용구 · 본문 · 하단
-     덩어리마다 자리(x·y) · 크기(size %) · 색(color)을 따로 저장한다.
+     문구 8덩어리 — 상단 · 배지 · 제목 · 부제 · 인용구 · 본문 · 하단 · 저작권
+     덩어리마다 자리(x·y) · 크기(size %) · 가로 폭(width %) · 색(color) ·
+     그림자·외곽선(textHaloParts[part])을 따로 저장한다.
      ============================================================ */
-  var TEXT_PARTS = ['header', 'badge', 'title', 'subtitle', 'quote', 'body', 'footer'];
-  var PART_LABEL = { header: '상단', badge: '배지', title: '제목', subtitle: '부제', quote: '인용구', body: '본문', footer: '하단', logo: '로고' };
+  var TEXT_PARTS = ['header', 'badge', 'title', 'subtitle', 'quote', 'body', 'footer', 'copyright'];
+  var PART_LABEL = { header: '상단', badge: '배지', title: '제목', subtitle: '부제', quote: '인용구', body: '본문', footer: '하단', copyright: '저작권', logo: '로고' };
+
+  /* 문구별 그림자·외곽선 — 예전 저장값(textHalo 하나만 있음)은 그 값을 8개 문구 모두에 그대로 잇는다.
+     그림자·외곽선 기능이 생기기 전 저장값(textHalo 없음)은 기본 켜짐(true)이다. */
+  function ensureTextHaloParts(){
+    if (!state.textHaloParts || typeof state.textHaloParts !== 'object') state.textHaloParts = {};
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      var p = TEXT_PARTS[i];
+      if (typeof state.textHaloParts[p] !== 'boolean') state.textHaloParts[p] = (state.textHalo !== false);
+    }
+    return state.textHaloParts;
+  }
+  function haloPartOn(part){
+    ensureTextHaloParts();
+    if (part && typeof state.textHaloParts[part] === 'boolean') return state.textHaloParts[part];
+    return state.textHalo !== false;
+  }
 
   /* 이동 범위 — 1080×1350 캔버스 어디로든 옮길 수 있게 넓게 잡는다.
      글자 덩어리는 템플릿마다 시작 자리가 달라서(왼쪽 62~72 · 오른쪽 정렬 1008 · 가운데 540,
@@ -2431,26 +2458,64 @@
     ctx.restore();
   }
 
+  /* 저작권 문구만의 줄바꿈 — 글자 사이 간격(spacing)까지 넣어 폭을 잰다(drawSpaced 와 같은 방식) */
+  function wrapSpaced(ctx, text, maxW, spacing){
+    text = String(text == null ? '' : text);
+    if (!text) return [];
+    var out = [], paragraphs = text.split(/\r?\n/);
+    for (var p = 0; p < paragraphs.length; p++){
+      if (paragraphs[p] === ''){ out.push(''); continue; }
+      var words = paragraphs[p].split(' '), line = '';
+      for (var i = 0; i < words.length; i++){
+        var word = words[i];
+        var test = line ? line + ' ' + word : word;
+        if (measureSpaced(ctx, test, spacing) <= maxW){ line = test; continue; }
+        if (line){ out.push(line); line = ''; }
+        if (measureSpaced(ctx, word, spacing) <= maxW){ line = word; }
+        else {
+          var chars = String(word).split(''), seg = '';
+          for (var c = 0; c < chars.length; c++){
+            var t2 = seg + chars[c];
+            if (measureSpaced(ctx, t2, spacing) > maxW && seg){ out.push(seg); seg = chars[c]; }
+            else seg = t2;
+          }
+          line = seg;
+        }
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+
+  /* 하단 저작권 문구 — 이제 '하단(footer)'과 별개인 '저작권(copyright)' 덩어리.
+     크기 · 색 · 그림자와 함께 가로 폭(40~300%)도 따로 먹는다.
+     폭이 좁거나 글씨가 커지면 오른쪽 정렬 그대로 위로 줄이 늘어난다. */
   function copyrightLine(ctx, y){
     var t = String(state.copyright || '');
     if (!t) return;
-    var k = partK('footer');
-    beginText(ctx, 'footer');
+    var k = partK('copyright');
+    beginText(ctx, 'copyright');
     ctx.save();
-    setFont(ctx, '400', 16 * k, F.sans);
-    ctx.fillStyle = partInk('footer', INK.mid());
-    haloOn(ctx, 'footer');
+    ctx.fillStyle = partInk('copyright', INK.mid());
+    haloOn(ctx, 'copyright');
     var yy = y || 1324;
-    drawSpaced(ctx, t, W - 72, yy, 0.5 * k, 'right');
-    if (state.mode === 'text'){
-      var tw = measureSpaced(ctx, t, 0.5 * k);
-      markHit('footer', W - 72 - tw, yy - 16 * k, tw, 16 * k * 1.5);
+    var size = 16 * k, lh = Math.round(size * 1.5), spacing = 0.5 * k;
+    setFont(ctx, '400', size, F.sans);
+    var maxW = Math.min(pwidth('copyright', 560), W - 144);
+    var lines = wrapSpaced(ctx, t, maxW, spacing);
+    for (var i = 0; i < lines.length; i++){
+      var ly = yy - (lines.length - 1 - i) * lh;
+      var tw = measureSpaced(ctx, lines[i], spacing);
+      drawSpaced(ctx, lines[i], W - 72, ly, spacing, 'right');
+      if (state.mode === 'text'){
+        markHit('copyright', W - 72 - tw, ly - size, Math.max(tw, 30), size * 1.5);
+      }
     }
     ctx.restore();
     ctx.restore();
   }
 
-  /* 작은 배지/태그 (GROWTH) */
+  /* 작은 배지/태그 (GROWTH) — 배지 글씨도 문구별 그림자·외곽선을 따른다 */
   function tagBanner(ctx, text, x, y, color, fill, italic, k){
     if (!text) return;
     k = k || 1;
@@ -2462,6 +2527,7 @@
     ctx.fillStyle = fill;
     ctx.fill();
     ctx.fillStyle = color;
+    haloOn(ctx, 'badge', color);
     drawSpaced(ctx, text, x + padX, y + h / 2 + 9 * k, 6 * k, 'left');
     ctx.restore();
   }
@@ -2514,8 +2580,10 @@
       var btxt = String(s.label).toUpperCase();
       setFont(ctx, '700', 27 * bk, F.bodoni);
       ctx.fillStyle = partInk('badge', INK.mid());
+      haloOn(ctx, 'badge');
       drawSpaced(ctx, btxt, W - 72, 306, 8 * bk, 'right');
       var bw = measureSpaced(ctx, btxt, 8 * bk);
+      shadowOff(ctx);
       ruleLine(ctx, W - 72 - 46, W - 72, 328, INK.gold(), 0.85, 2);
       if (state.mode === 'text') markHit('badge', W - 72 - bw, 306 - 27 * bk, Math.max(bw, 30), 27 * bk * 1.6);
     }
@@ -2769,6 +2837,7 @@
       setFont(ctx, '700', 23 * partK('badge'), F.sans);
       ctx.fillStyle = partInk('badge', INK.gold());
       var btxt = String(s.label).toUpperCase();
+      haloOn(ctx, 'badge');
       drawSpaced(ctx, btxt, 72, 176, 7 * partK('badge'), 'left');
       if (state.mode === 'text'){
         var bw = measureSpaced(ctx, btxt, 7 * partK('badge'));
@@ -2857,6 +2926,7 @@
       beginText(ctx, 'badge');
       setFont(ctx, '700', bt.size, F.bodoni);
       ctx.fillStyle = partInk('badge', INK.strong());
+      titleShadowOn(ctx, 18, 0.32, 'badge');
       ctx.fillText(bt.lines[0], 62, 330);
       if (state.mode === 'text') markLines(ctx, 'badge', [bt.lines[0]], 62, 330, bt.size, 'left', 6);
       ctx.restore();
@@ -2879,6 +2949,7 @@
 
     beginText(ctx, 'title');
     ctx.fillStyle = partInk('title', INK.strong());
+    titleShadowOn(ctx, 18, 0.34, 'title');
     setFont(ctx, '900', t.size, tf);
     ctx.textAlign = 'center';
     for (var i = 0; i < t.lines.length; i++) ctx.fillText(t.lines[i], W / 2, base + i * lh);
@@ -2962,6 +3033,7 @@
       setFont(ctx, '700', 27 * bk, F.bodoni);
       ctx.fillStyle = partInk('badge', INK.gold());
       var btxt = String(s.label).toUpperCase();
+      haloOn(ctx, 'badge');
       drawSpaced(ctx, btxt, 72, 196, 8 * bk, 'left');
       if (state.mode === 'text'){
         var bw = measureSpaced(ctx, btxt, 8 * bk);
@@ -3524,7 +3596,7 @@
   bindFocusRange('fsQ', 'soft');
 
   /* ============================================================
-     글자 덩어리 이동 — 일곱 문구를 하나씩 잡아 옮긴다
+     글자 덩어리 이동 — 여덟 문구(상단·배지·제목·부제·인용구·본문·하단·저작권)를 하나씩 잡아 옮긴다
      ============================================================ */
   function textClamp(v, min, max){
     v = parseFloat(v);
@@ -4250,7 +4322,7 @@
     [partChipsWrap, textPartChipsWrap].forEach(function(wrapEl){
       if (!wrapEl) return;
       wrapEl.innerHTML = '';
-      /* 캔버스 아래 이동 바에는 문구 일곱 개 + 로고를 함께 둔다 (05 문구 패널은 글자만) */
+      /* 캔버스 아래 이동 바에는 문구 여덟 개 + 로고를 함께 둔다 (05 문구 패널은 글자만) */
       var parts = (wrapEl === textPartChipsWrap) ? TEXT_PARTS.concat(['logo']) : TEXT_PARTS;
       parts.forEach(function(p){
         var b = document.createElement('button');
@@ -4297,7 +4369,7 @@
     if ($('partWidth')) $('partWidth').value = String(wpct);
     if ($('partWidthVal')) $('partWidthVal').textContent = wpct + '%';
     if ($('partWidthLab')) $('partWidthLab').textContent = lab + ' 가로 폭';
-    if ($('haloChip')) $('haloChip').setAttribute('aria-pressed', state.textHalo === false ? 'false' : 'true');
+    if ($('haloChip')) $('haloChip').setAttribute('aria-pressed', ((p === 'logo') ? (state.textHalo !== false) : haloPartOn(p)) ? 'true' : 'false');
     syncColorSwatches();
     syncTextUI();
   }
@@ -4327,13 +4399,35 @@
     saveSoon();
   }
   if ($('partWidth')) $('partWidth').addEventListener('input', function(){ setPartWidth(this.value); });
-  if ($('haloChip')) $('haloChip').addEventListener('click', function(){
-    state.textHalo = (state.textHalo === false);
+  /* 그림자 · 외곽선 — 문구마다 따로. 예전 textHalo(전체) 저장값은 8개 문구의 기본값으로 이어진다 */
+  function setPartHalo(on, part, silent){
+    var p = part || currentPart();
+    if (p === 'logo' || TEXT_PARTS.indexOf(p) < 0) return false;
+    ensureTextHaloParts();
+    state.textHaloParts[p] = !!on;
+    syncTextStyleUI();
+    render();
+    if (!silent) saveSoon();
+    return true;
+  }
+  function setAllHalo(on){
+    ensureTextHaloParts();
+    state.textHalo = !!on;
+    for (var i = 0; i < TEXT_PARTS.length; i++) state.textHaloParts[TEXT_PARTS[i]] = !!on;
     syncTextStyleUI();
     render();
     saveSoon();
-    toast(state.textHalo ? '글씨 그림자 · 외곽선을 켰어요' : '글씨 그림자 · 외곽선을 껐어요');
+    toast(on ? '모든 문구의 그림자 · 외곽선을 켰어요' : '모든 문구의 그림자 · 외곽선을 껐어요');
+  }
+  if ($('haloChip')) $('haloChip').addEventListener('click', function(){
+    var p = currentPart();
+    if (p === 'logo' || TEXT_PARTS.indexOf(p) < 0){ toast('그림자를 바꿀 문구를 먼저 골라 주세요'); return; }
+    var on = !haloPartOn(p);
+    setPartHalo(on, p);
+    toast(PART_LABEL[p] + ' 그림자 · 외곽선을 ' + (on ? '켰어요' : '껐어요'));
   });
+  if ($('haloAllOn')) $('haloAllOn').addEventListener('click', function(){ setAllHalo(true); });
+  if ($('haloAllOff')) $('haloAllOff').addEventListener('click', function(){ setAllHalo(false); });
 
   /* 글씨 색깔 — 지금 고른 문구에만 */
   var swWrap = $('colorSwatches');
@@ -4408,6 +4502,8 @@
       var p = currentPart();
       if (p === 'logo'){ resetLogoPos(false); toast('로고를 제자리로 돌렸어요'); return; }
       state.textStyles[p] = newTextStyle();
+      ensureTextHaloParts();
+      state.textHaloParts[p] = true;          /* 그림자·외곽선도 기본(켜짐)으로 */
       syncTextStyleUI();
       render();
       saveSoon();
@@ -4665,6 +4761,7 @@
       text: state.text,
       textStyles: state.textStyles,
       textHalo: state.textHalo,
+      textHaloParts: ensureTextHaloParts(),
       copyright: state.copyright
     };
   }
@@ -4738,6 +4835,21 @@
               dst.width = num(src.width, 100);
               dst.color = (typeof src.color === 'string' && src.color) ? src.color : 'template';
             }
+            /* 저작권 문구가 따로 떨어져 나오기 전 저장값 — 예전에는 '하단(footer)' 스타일을 저작권까지 같이 썼다.
+               새 저장값에 copyright 스타일이 없으면 footer 값을 그대로 물려줘 예전 표지 모습을 지킨다. */
+            if (!obj.textStyles.copyright || typeof obj.textStyles.copyright !== 'object'){
+              var fsrc = state.textStyles.footer;
+              state.textStyles.copyright = { x: fsrc.x, y: fsrc.y, size: fsrc.size, width: fsrc.width, color: fsrc.color };
+            }
+          }
+        } else if (k === 'textHaloParts'){
+          /* 문구별 그림자·외곽선 — 예전 저장값에는 없다(아래 ensureTextHaloParts 가 textHalo 값을 그대로 잇는다) */
+          if (obj.textHaloParts && typeof obj.textHaloParts === 'object'){
+            if (!state.textHaloParts || typeof state.textHaloParts !== 'object') state.textHaloParts = {};
+            for (var hi = 0; hi < TEXT_PARTS.length; hi++){
+              var hp = TEXT_PARTS[hi];
+              if (typeof obj.textHaloParts[hp] === 'boolean') state.textHaloParts[hp] = obj.textHaloParts[hp];
+            }
           }
         } else if (k === 'titleFont'){
           if (FONT_OPTIONS[obj.titleFont] || /^custom_/.test(String(obj.titleFont))) state.titleFont = obj.titleFont;
@@ -4764,7 +4876,8 @@
         }
       }
       ensureTextStyles();
-      /* 예전 저장값(제목·인용구 두 덩어리 + 전역 색·크기)을 일곱 덩어리로 옮긴다 */
+      ensureTextHaloParts();
+      /* 예전 저장값(제목·인용구 두 덩어리 + 전역 색·크기)을 여덟 덩어리로 옮긴다 */
       if (!obj.textStyles){
         var oldT = (obj.text && typeof obj.text === 'object') ? obj.text : {};
         state.textStyles.title.x = num(oldT.tx, 0);
@@ -5896,11 +6009,17 @@
       if (patch.size != null) st.size = Math.max(50, Math.min(200, Math.round(patch.size)));
       if (patch.width != null) st.width = Math.max(40, Math.min(300, Math.round(patch.width)));
       if (patch.color != null) st.color = patch.color;
+      if (patch.halo != null) setPartHalo(!!patch.halo, p, true);
       syncTextStyleUI();
       render();
       return st;
     },
     textParts: function(){ return TEXT_PARTS.slice(); },
+    /* 문구별 그림자·외곽선 — 확인·자동 시험용 */
+    haloParts: function(){ return ensureTextHaloParts(); },
+    halo: function(part){ return haloPartOn(part); },
+    setHalo: function(part, on){ return setPartHalo(!!on, part); },
+    setAllHalo: function(on){ setAllHalo(!!on); },
     /* 로고 자리 — 확인·자동 시험용 */
     logoBox: function(){ return logoBox(); },
     logoBaseBox: function(){ return logoBaseBox(); },

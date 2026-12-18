@@ -267,3 +267,42 @@ python3 build_trial.py    # 체험판 → downloads/도장-매거진-스튜디�
   - 로컬 6종 템플릿 × 8문구 그림자 토글 픽셀 차이(모두 >0): CHALLENGE 7829/4560/7870/4778/16499/14160/9341/6967 · GROWTH 8500/2045/6532/6151/18292/14035/7599/5171 · COURAGE 7087/7285/4158/8339/16227/14373/4792/4474 · 집중 6924/1566/10122/9635/13198/16169/4743/4387 · SPORTS 8209/22962/14877/8535/16342/15663/10751/6967 · PASSION 6798/2158/8014/6528/13828/13530/4741/4249 (상단·배지·제목·부제·인용구·본문·하단·저작권 순).
   - 로컬 호환성: 예전 저장값 `textStyles.copyright` 없음 → `copyright` 가 `footer {x:12,y:-18,size:130,width:220,color:#C89B3C}` 물려받음 · `textHalo:false` → 8개 모두 false · 새 `textHaloParts` 저장값 그대로 복원.
   - 스크린샷(`downloads/매거진-스튜디오-업그레이드-검증/`): `footer-copyright-live-before.png` · `footer-copyright-live-dragged.png` · `footer-copyright-live-dragged-export.png` · `footer-copyright-live-styled.png` · `footer-copyright-live-styled-export.png` · `footer-copyright-live-tpl-{challenge,growth,courage,focus,sports,passion}.png` · `halo-live-all-on.png` · `halo-live-all-off.png` · `halo-live-title-on-subfooter-off.png` · `halo-live-title-off-subfooter-off.png` · `halo-live-preview-title-on-subfooter-off.png` · `halo-live-ui-title-on-subfooter-off.png` · `halo-live-phone.png` · `halo-live-trial-preview.png`.
+
+### 2026-12-18 두 번째 수정 — 문구별 그림자 색 + 문구별 글씨체 (65a6085)
+
+관장님 요청: ① "글자 그림자 색깔도 바꿀수 있으면 좋을것 같아" ② "그리고 다른 문구들도 글씨체를 바꿀수 있게 해줘"
+
+**1) 문구별 그림자·외곽선 색 (`state.textShadowColors`)**
+- 8개 문구(`header`·`badge`·`title`·`subtitle`·`quote`·`body`·`footer`·`copyright`)마다 **그림자·외곽선 색**을 따로 지정. 기본 `'auto'` = 지금까지의 자동 가독성 색(밝은 글씨엔 어두운 후광, 어두운 글씨엔 흰 후광)이라 예전 저장값(`textShadowColors` 없음)은 모습이 그대로다.
+- `06 문구 → 문구 꾸미기`에 **`글씨 그림자 색`** 스와치 추가 — **기본 · 검정 · 흰색 · 네이비 · 골드 · 레드 + 컬러 피커(`input[type=color]`)** (기존 `글씨 색` UI와 같은 `.swatches` 행, 폰 390px에서 한 줄 304px 넘침 없음). `SHADOW_COLORS` · `setPartShadowColor(c, part, silent)` · `normalizeShadowColor()`(3/6자리 hex만 허용, 나머지 `'auto'`).
+- **그림자가 꺼진 문구에 색을 고르면 자동으로 그 문구 그림자를 켜 준다**(`textHaloParts[part]=true`, 토스트에 `· 그림자도 켰어요`). `이 문구 처음으로`는 그림자 색도 `'auto'`로 되돌린다.
+- 렌더: `titleShadowOn()`(제목·배지) → 고른 색이 있으면 `rgba(r,g,b,0.6)` 그림자(blur 10~24, offset 3). `haloOn()`(나머지 6개 문구 + GROWTH 태그 배지) → 후광 `rgba(r,g,b,0.9)` · 외곽선 `rgba(r,g,b,0.82)`. 6종 템플릿 모두 같은 함수를 쓰므로 그대로 반영.
+- 저장: `settingsSnapshot().textShadowColors` · `loadSettings()`에서 문구별로 읽어 정규화. 확인용 API `MAGAZINE.shadowColors()` · `shadowColor(part)` · `setShadowColor(part, color)` · `textPart(part,{shadow})`.
+
+**2) 문구별 글씨체 (`state.partFonts`)**
+- 8개 문구마다 글씨체를 따로 저장 — `'template'`(그 자리의 템플릿 기본 글씨체) 또는 `FONT_OPTIONS` id(기본 10종 + 내 폰트 `custom_N`). `partFamily(part, base)` 하나로 `titleFam`·`quoteFam`·`subFam`·상단(헤더 글씨·VOL)·배지(6종 모두, GROWTH 태그 포함)·본문·하단·저작권(6종 모두)의 `setFont`/`autoSize`가 그 문구의 글씨체를 쓴다.
+- `06 문구 → 글씨체` UI 정리 — 라벨 옆 **`· 제목에 적용`**(문구 꾸미기에서 고른 문구와 연동, `#fontTargetLab`), 칩 클릭 = 고른 문구 하나에만 적용(`setPartFont`), **`이 글씨체를 전체 문구에 적용`**(`#fontApplyAll`), `이 문구 처음으로`가 글씨체도 `'template'`로 되돌림. 기존 `인용구에도 같이 적용` 토글은 새 모델에 흡수해 뺐다.
+- 내 폰트(`.ttf/.otf/.woff2`) 업로드 → 고른 문구에 바로 적용(토스트 `내 폰트를 넣었어요 · ○○ 글씨체로 적용했어요`) · 다른 문구에도 칩 한 번으로 적용 · `FONT_KEY` 저장값 그대로(재방문 시 `custom_N` 포함 복원).
+- **예전 저장값 호환**: `partFonts`가 없는 저장값은 `titleFont` 하나가 제목·부제(+인용구)에 함께 쓰이던 때 그대로 옮긴다 — `title=subtitle=titleFont`, `quote = (quoteFont 또는 quoteUseTitleFont) ? titleFont : 'template'`, 나머지 `'template'`. 저장할 때도 `titleFont`·`quoteFont`·`quoteUseTitleFont`를 `partFonts`에서 계산해 함께 남긴다. 확인용 API `MAGAZINE.partFonts()` · `fontOf(part)` · `setFontOf(part, id)` · `applyFontAll()`.
+
+**빌드·반영**: 정식판 원본 → `trial.html`(sync_trial) → `daon-pro-j3qt85vzvkj8.html`(make_daon_secret) → `downloads/도장-매거진-스튜디오.html` · `…-체험판.html` · `…-웹앱.zip`(build·build_trial) · README·DEPLOY. 커밋 `65a6085` 푸시 → 라이브 200(약 50초 뒤 갱신 확인).
+
+**검증 ① 로컬 (Playwright, `daon-pro` 로컬 서버 · 결과 JSON `downloads/매거진-스튜디오-그림자-색상-검증/shadow-fonts-local-result.json`) — 콘솔 오류 0 · 실패 요청 0**
+- 그림자 색: 스와치 6종 + 피커 = 7개(기본·검정·흰색·네이비·골드·레드) · 기본 8개 모두 `auto` · UI로 제목 골드·부제 레드 → 저장값 → 새로고침 후 유지(스와치 pressed·피커 `#00ff88` picked까지) · 본문 그림자 OFF에서 흰색 클릭 → `halo` true 자동 켜짐(`본문 그림자 색을 #FFFFFF으로 바꿨어요 · 그림자도 켰어요`) · `이 문구 처음으로` → `auto` · 잘못된 값(`red`)→`auto`, 3자리 hex `#abc`→`#ABC`.
+- 그림자 색 6종 템플릿 × 8문구(문구별 색을 `auto`로 잠시 바꿔 PNG 픽셀 차이, 전부 >0): CHALLENGE 23039/10277/23581/6038/21836/25415/15916/16469 · GROWTH 23039/6415/22738/6913/33774/24158/24067/16469 · COURAGE 23039/134305/19156/7817/43994/24819/15682/16469 · 집중 23039/6859/43175/9079/37344/37807/15656/16469 · SPORTS 23039/121013/33164/8309/28318/26226/21745/16469 · PASSION 23039/7025/29236/7025/26178/23895/15928/16469 (상단·배지·제목·부제·인용구·본문·하단·저작권 순).
+- 글씨체: 칩 10종 · 기본 8개 `template` · UI 클릭으로 8문구에 서로 다른 글씨체(상단 Do Hyeon · 배지 Noto Serif KR · 제목 Nanum Brush 붓 · 부제 Nanum Pen 손글씨 · 인용구 Jua · 본문 Black Han Sans · 하단 Gowun Batang · 저작권 Hahmlet) → `partFonts` 저장·새로고침 유지(칩 pressed·라벨 `· 제목에 적용`). `이 문구 처음으로`(부제) → 부제만 `template` · `이 글씨체를 전체 문구에 적용` → 8개 모두 같은 글씨체 · `MAGAZINE.fontOf/setFontOf` 동작.
+- 글씨체 6종 템플릿 × 8문구(문구별 글씨체만 `template`로 바꿔 PNG 픽셀 차이, 전부 >0): CHALLENGE 24082/7381/55878/10094/27063/22946/16397/15869 · GROWTH 24110/6109/48907/10523/38526/22246/23408/15825 · COURAGE 24164/132971/36025/13468/42808/22342/16580/15873 · 집중 24173/7620/83119/15719/34677/33476/16481/15873 · SPORTS 24080/133161/86311/14206/28394/23664/19791/15869 · PASSION 24179/6777/58766/11318/27181/21133/16548/15867. 6종 모두 렌더에 쓴 글씨체 목록에 8종 패밀리가 모두 들어 있음.
+- 내 폰트: `BlackHanSans.ttf` 업로드(본문 선택 중) → `partFonts.body='custom_1'` · 칩 11개(`내 폰트: BlackHanSans.ttf`) · 캔버스 `21px MagUserFont1` · `FONT_KEY` 저장 · 새로고침 후 유지 · 제목에도 클릭 한 번으로 적용(본문은 그대로).
+- 예전 저장값: ① `titleFont:'jua', quoteFont:true`(partFonts 없음) → 제목·부제·인용구 `jua` ② `titleFont:'gowun', quoteUseTitleFont:false` → 제목·부제 `gowun`, 인용구 `template` ③ `titleFont:'custom_1', quoteUseTitleFont:true` → 셋 다 `custom_1`, 캔버스 `900 156px MagUserFont1` ④ 새 `partFonts` 저장값이 `titleFont`보다 우선.
+- 폰 390px: 문서 폭 390 = 뷰포트 · 글씨체 칩 영역 328/328 · 그림자 스와치 304/304 · 넘침 없음.
+
+**검증 ② 라이브 (`https://gunsik75-crypto.github.io/dojang-magazine-studio/daon-pro-j3qt85vzvkj8.html`, 커밋 65a6085 · 결과 JSON `shadow-fonts-live-result.json`) — HTTP 200 · 콘솔 오류 0 · 실패 요청 0**
+- UI: 그림자 스와치 `기본·검정·흰색·네이비·골드·레드` + 픽커 · 글씨체 칩 10종 · 라벨 `· 제목에 적용` · `이 글씨체를 전체 문구에 적용` 있음(옛 `인용구에도 같이 적용` 없음).
+- UI 클릭: 제목 그림자 골드(`#C89B3C`) · 제목 글씨체 Nanum Brush 붓 · 부제 그림자 레드(`#D62828`) · 부제 글씨체 Nanum Pen 손글씨, 나머지 6문구 글씨체도 클릭으로(Do Hyeon·Noto Serif KR·Jua·Black Han Sans·Gowun Batang·Hahmlet), 그림자 색은 나머지 6문구를 API로 서로 다른 밝은 색으로 → 저장값 확인 → **새로고침 후 모두 유지**(제목 골드 pressed `true`·제목 글씨체 pressed `brush`, 부제 레드 pressed `true`·`pen`, 라벨 `· 제목에 적용`).
+- 캔버스·PNG: `exportData()` PNG 1,575,503 bytes. `fillText` 기록 — 제목 `도` `900 156px "Nanum Brush Script"` + `shadow rgba(200,155,60,0.6)`, 부제 `겨` `500 26px "Nanum Pen Script"` + `shadow rgba(214,40,40,0.9)` + 외곽선 `stroke rgba(214,40,40,0.82)`. 제목 그림자만 `auto`로 바꾸면 23,581px 차이(bbox 49,199~287,347) · 부제만 `auto` 6,038px(829,352~1016,395) · 제목 글씨체만 `template` 55,878px · 부제 글씨체만 `template` 10,094px. 6종 템플릿 모두 `allFontsPresent:true` · 골드 그림자 · 레드 그림자/외곽선 확인, PNG 1.58~1.96MB.
+- 폰 390px: 문서 폭 390 · 글씨체 칩 328/328 · 그림자 스와치 304/304.
+- 라이브 `trial.html` HTTP 200 · 코드 게이트 정상 표시 · 새 그림자 스와치·`이 글씨체를 전체 문구에 적용`·`· 제목에 적용` 라벨 존재(콘솔 404 1건은 favicon.ico).
+- 단일 파일 2종(`downloads/도장-매거진-스튜디오.html`·`…-체험판.html`, file://)과 웹앱 zip(`index.html` 안에 `textShadowColors`·`partFonts` 포함) 재생성 확인 · 단일 파일 정식판에서 제목 골드 그림자·Jua, 부제 레드 그림자·Nanum Pen 적용 후 PNG 2.86MB 내보내기 성공 · 오류 0.
+
+**스크린샷** (`downloads/매거진-스튜디오-그림자-색상-검증/`): `live-canvas-challenge-title-gold-subtitle-red.png` · `live-canvas-passion.png` · `live-export-challenge-title-gold-subtitle-red.png` · `live-export-{growth,courage,focus,sports,passion}.png` · `live-ui-deco-title-selected.png` · `live-ui-desktop.png` · `live-ui-phone-390-fonts.png` · `live-ui-section-phone-390.png` · 로컬 `ui-font-shadow-section-desktop.png` · `ui-deco-shadow-desktop.png` · `ui-deco-shadow-phone-390.png` · `ui-phone-390-fonts.png` · `canvas-shadow-fonts-challenge.png` · `canvas-shadow-fonts-passion.png` · `shadow-fonts-{challenge,growth,courage,focus,sports,passion}.png`.
+- 시험 스크립트(저장소 밖): `tmp/halo/shadow_fonts_local.py` · `tmp/halo/shadow_fonts_live.py`.

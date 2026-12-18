@@ -238,3 +238,32 @@ python3 build_trial.py    # 체험판 → downloads/도장-매거진-스튜디�
   - 폰 화면(390px) 모드 버튼 라벨 `✍️ 글자·로고` 잘림 없음(38px / 한 줄).
   - 스크린샷: `downloads/매거진-스튜디오-업그레이드-검증/logo-drag-live.png`(끌어 옮긴 직후) · `logo-drag-live-before.png`(원래 자리) · `logo-drag-live-templates.png` · `logo-drag-live-export.png`(저장한 PNG) · `logo-drag-live-phone.png`.
   - 단일 파일 `downloads/도장-매거진-스튜디오.html`(내 로고 업로드 → 끌기, 오류 0 · `logo-drag-singlefile-upload.png`) · `downloads/도장-매거진-스튜디오-체험판.html`(코드 게이트 정상 · 오류 0) · `trial.html` 재생성.
+
+### 2026-12-18 — 하단·저작권 문구 분리 + 문구별 그림자·외곽선 토글 (35606d0)
+
+관장님 요청: ① 하단 문구와 하단 저작권 문구를 **각각 독립적으로 선택·드래그 이동·크기·가로 폭·색상 조절** ② "글씨에 그림자를 따로따로 넣을수 있게"
+
+- **저작권 문구 분리 (`copyright`)**
+  - `TEXT_PARTS = ['header','badge','title','subtitle','quote','body','footer','copyright']` — 8번째 문구 키 `copyright`(라벨 `저작권`). `state.textStyles.copyright = {x,y,size,width,color}` 추가.
+  - `copyrightLine()` 이 이제 `footer` 가 아니라 `copyright` 스타일(`partK`·`beginText`·`partInk`·`haloOn`·`markHit`)을 쓴다. `wrapSpaced()` 로 **가로 폭(40~300%)** 을 따라 오른쪽 정렬 그대로 줄이 늘어난다(기본 100% 1줄).
+  - 06 문구 → `문구 꾸미기` 의 문구 칩과 캔버스 아래 이동 퀵 바에 **`저작권`** 칩이 생겼다(퀵 바는 `…하단 · 저작권 · 로고`, 폰 390px에서 두 줄로 접힘).
+  - **예전 저장값 호환**: `textStyles.copyright` 가 없는 저장값은 `footer` 스타일을 그대로 물려받아 예전 표지 모습 유지. 예전 `titleColor`·`colorScope:'all'` 이전 저장값도 8개 문구에 그대로 적용.
+- **문구별 그림자·외곽선 (`state.textHaloParts`)**
+  - `textHaloParts = {header,badge,title,subtitle,quote,body,footer,copyright}` — 8개 문구 각각 true/false. 예전 `textHalo`(전체) 저장값은 **그 값이 8개 문구 기본값**으로 이어짐(켜짐/기본 → 모두 켜짐, `textHalo:false` → 모두 꺼짐). 저장은 `settingsSnapshot().textHaloParts`(기존 `textHalo` 도 함께 저장).
+  - `haloOn(ctx, part)` · `titleShadowOn(ctx, blur, alpha, part)` 가 `haloPartOn(part)` 를 먼저 본다.
+  - 06 문구 → `문구 꾸미기`: **`🖋 이 문구 그림자 · 외곽선`** 칩이 지금 고른 문구의 그림자만 켜고 끈다(보조 버튼 `전체 켜기` · `전체 끄기`). `이 문구 처음으로` 는 그 문구의 그림자도 기본(켜짐)으로 되돌림.
+  - 6종 템플릿 모두 8개 문구가 반응: 제목·배지가 없던 그림자도 추가 — 밝은 바탕(CHALLENGE·GROWTH·SPORTS)의 제목은 옅은 어두운 그림자, SPORTS 제목·배지에 `titleShadowOn` 추가, CHALLENGE·집중·PASSION 배지와 GROWTH 태그(`tagBanner`)는 `haloOn`. 어두운 템플릿 제목은 예전 그대로(끄면 사라짐).
+  - 확인·시험용 API: `MAGAZINE.haloParts()` · `halo(part)` · `setHalo(part,on)` · `setAllHalo(on)` · `textPart(part,{halo})`.
+- **빌드·반영**: 정식판 원본 → `trial.html`(sync_trial) → `downloads/도장-매거진-스튜디오.html` · `…-체험판.html` · `…-웹앱.zip` · `daon-pro-j3qt85vzvkj8.html` · README.
+- **검증(Playwright, 라이브 `daon-pro-j3qt85vzvkj8.html` · 커밋 35606d0)** — HTTP 200 · 콘솔 오류 0 · 실패 요청 0
+  - 분리: 히트박스 `하단` (594,1197,428×61) / `저작권` (546,1294,476×52) 따로 잡힘.
+  - 드래그(마우스 24단계): `하단` 을 (-288,-360) 옮김 → `footer {x:-288,y:-360}`, `copyright {0,0}` · 퀵 바 라벨 `하단`. 이어 `저작권` 을 (-456,-144) 옮김 → `copyright {x:-456,y:-144}` 히트박스 (90,1150), `footer` 히트박스 그대로, 라벨 `저작권`. `글자 위치 초기화` → 둘 다 `{0,0}`.
+  - 스타일 독립: `하단` 크기 140% · 골드(#C89B3C) → `footer {size:140,color:#C89B3C}`, `저작권` 크기 130% · 가로 폭 45% · 레드(#D62828) → `copyright {size:130,width:45,color:#D62828}` (히트박스 331×90, 3줄). 내보낸 PNG 픽셀: 레드 2,168 · 골드 4,313. `이 문구 처음으로` → 각각 기본값.
+  - 6종 템플릿(도전·성장·용기·집중·스포츠·열정): 모두 하단/저작권 히트박스 분리, 저작권만 (-120,-72) 드래그 → `copyright {x:-120,y:-72}` · `footer` 그대로.
+  - 그림자: `부제` 칩 선택 → `haloChip aria-pressed` true→false 클릭, `하단` 도 끔(`haloParts {title:true, subtitle:false, footer:false, copyright:true}`). 전체 ON 기준 PNG 픽셀 차이 — `제목` 0 · `부제` 4,778 · `하단` 9,341 · `저작권` 0. 이어 `제목` 끄기 → 제목 영역 7,870 px 차이, 부제·하단·저작권 0 px. `전체 끄기` 8개 false · `전체 켜기` 8개 true · 새로고침 후 `{header,badge,title,quote,body:true / subtitle,footer,copyright:false}` 유지.
+  - 폰 390px: `저작권` 칩 있음 · 퀵 바 scrollWidth 356 = clientWidth 356 · 가로 넘침 없음.
+  - 라이브 `trial.html`(테스트용 로컬 허가로 게이트 통과, 서버 호출 없음): 8문구·그림자 8개 true·하단/저작권 히트박스 분리 확인(콘솔 404 1건은 favicon.ico).
+  - 단일 파일 2종(`downloads/도장-매거진-스튜디오.html` · `…-체험판.html`, file://): 8문구 · 저작권만 크기 150% · 그림자 끔 반영 · PNG 내보내기 성공 · 오류 0.
+  - 로컬 6종 템플릿 × 8문구 그림자 토글 픽셀 차이(모두 >0): CHALLENGE 7829/4560/7870/4778/16499/14160/9341/6967 · GROWTH 8500/2045/6532/6151/18292/14035/7599/5171 · COURAGE 7087/7285/4158/8339/16227/14373/4792/4474 · 집중 6924/1566/10122/9635/13198/16169/4743/4387 · SPORTS 8209/22962/14877/8535/16342/15663/10751/6967 · PASSION 6798/2158/8014/6528/13828/13530/4741/4249 (상단·배지·제목·부제·인용구·본문·하단·저작권 순).
+  - 로컬 호환성: 예전 저장값 `textStyles.copyright` 없음 → `copyright` 가 `footer {x:12,y:-18,size:130,width:220,color:#C89B3C}` 물려받음 · `textHalo:false` → 8개 모두 false · 새 `textHaloParts` 저장값 그대로 복원.
+  - 스크린샷(`downloads/매거진-스튜디오-업그레이드-검증/`): `footer-copyright-live-before.png` · `footer-copyright-live-dragged.png` · `footer-copyright-live-dragged-export.png` · `footer-copyright-live-styled.png` · `footer-copyright-live-styled-export.png` · `footer-copyright-live-tpl-{challenge,growth,courage,focus,sports,passion}.png` · `halo-live-all-on.png` · `halo-live-all-off.png` · `halo-live-title-on-subfooter-off.png` · `halo-live-title-off-subfooter-off.png` · `halo-live-preview-title-on-subfooter-off.png` · `halo-live-ui-title-on-subfooter-off.png` · `halo-live-phone.png` · `halo-live-trial-preview.png`.

@@ -953,13 +953,16 @@
       </div>
       <div class="chips" id="quoteChips" style="margin-top:12px"></div>
 
-      <p class="flabel" style="margin-top:16px">글씨체</p>
+      <p class="flabel" style="margin-top:16px">글씨체 <span class="hintline" id="fontTargetLab" style="font-weight:600">· 제목에 적용</span></p>
       <div class="chips" id="fontChips"></div>
-      <button class="chip" id="quoteFontChip" type="button" aria-pressed="true" style="margin-top:8px">인용구에도 같이 적용</button>
+      <div class="mini-actions">
+        <button class="btn small gold" id="fontApplyAll" type="button">이 글씨체를 전체 문구에 적용</button>
+      </div>
       <div class="font-file">
         <button class="btn small gold" id="fontPickBtn" type="button">내 폰트 올리기 (.ttf/.otf)</button>
         <span class="hintline" id="fontFileName">내 PC의 폰트 파일을 넣으면 바로 써요</span>
       </div>
+      <p class="hintline" style="margin-top:4px">문구 꾸미기에서 고른 문구(상단·배지·제목·부제·인용구·본문·하단·저작권)에 바로 적용돼요 · <b>이 문구 처음으로</b>는 글씨체도 템플릿 기본으로 되돌려요</p>
 
       <div class="deco-panel">
         <div class="deco-head"><span class="ico" aria-hidden="true">✍️</span><b>문구 꾸미기</b><span>문구마다 따로</span></div>
@@ -985,7 +988,10 @@
           <button class="chip" id="haloAllOn" type="button">전체 켜기</button>
           <button class="chip" id="haloAllOff" type="button">전체 끄기</button>
         </div>
-        <p class="notice" style="margin-top:10px">문구를 고르고 크기(<b>50~200%</b>) · 가로 폭(<b>40~300%</b>) · 색을 바꾸면 <b>그 문구만</b> 바뀝니다. <b>가로 폭</b>을 넓히면 글씨가 좁게 꺾이지 않고 양옆으로 길게 펼쳐져요. <b>그림자 · 외곽선</b>도 고른 문구만 따로 켜고 끌 수 있어요(<b>전체 켜기·끄기</b>는 한 번에). 캔버스에서는 <b>✍️ 글자·로고</b>에서 문구와 로고를 하나씩 잡아 끌어 옮겨요.</p>
+        <p class="flabel" style="margin-top:12px">글씨 그림자 색</p>
+        <div class="swatches" id="shadowSwatches"></div>
+        <p class="hintline" style="margin-top:4px">기본은 바탕·글씨 밝기에 맞춰 자동으로 고르는 색이에요 · 색을 고르면 꺼져 있던 이 문구 그림자도 켜져요</p>
+        <p class="notice" style="margin-top:10px">문구를 고르고 크기(<b>50~200%</b>) · 가로 폭(<b>40~300%</b>) · 색을 바꾸면 <b>그 문구만</b> 바뀝니다. <b>가로 폭</b>을 넓히면 글씨가 좁게 꺾이지 않고 양옆으로 길게 펼쳐져요. <b>그림자 · 외곽선</b>도 고른 문구만 따로 켜고 끌 수 있고(<b>전체 켜기·끄기</b>는 한 번에), <b>그림자 색</b>도 문구마다 따로 고를 수 있어요. 캔버스에서는 <b>✍️ 글자·로고</b>에서 문구와 로고를 하나씩 잡아 끌어 옮겨요.</p>
       </div>
     </div>
 
@@ -1133,6 +1139,17 @@
     { id: '#D62828', label: '레드' }
   ];
 
+  /* 그림자·외곽선 색 — 'auto' 는 지금까지의 자동 가독성 색(글씨가 밝으면 어두운 후광, 어두우면 흰 후광).
+     나머지는 고른 색 그대로 그림자와 외곽선에 쓴다. */
+  var SHADOW_COLORS = [
+    { id: 'auto', label: '기본' },
+    { id: '#111827', label: '검정' },
+    { id: '#FFFFFF', label: '흰색' },
+    { id: '#12233E', label: '네이비' },
+    { id: '#C89B3C', label: '골드' },
+    { id: '#D62828', label: '레드' }
+  ];
+
   var TODAY = (function(){
     var d = new Date();
     return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0');
@@ -1161,6 +1178,11 @@
     pop: { preset: 'vivid', sat: 155, contrast: 108, bright: 100, mono: 120, monoBright: 100 },
     titleFont: 'template',
     quoteFont: false,
+    quoteUseTitleFont: true,           /* 예전 저장값 호환 — 인용구가 제목 글씨체를 같이 쓰던 스위치 */
+    partFonts: {                        /* 문구 8개마다 글씨체 — 'template' = 그 문구의 템플릿 기본 글씨체, 아니면 FONT_OPTIONS 의 id(내 폰트 custom_N 포함) */
+      header: 'template', badge: 'template', title: 'template', subtitle: 'template',
+      quote: 'template', body: 'template', footer: 'template', copyright: 'template'
+    },
     titleColor: 'template',
     colorScope: 'all',                   /* 'all' = 모든 글씨 · 'title' = 제목만 */
     titleScale: 1,                      /* 제목 글씨 크기 배율 0.6~1.6 */
@@ -1171,6 +1193,9 @@
     text: { target: 'title' },             /* 지금 잡은 문구 덩어리 */
     textHalo: true,                      /* 글씨 그림자·외곽선 (예전 전체 설정 — 새 저장값은 문구별 textHaloParts 를 먼저 본다) */
     textHaloParts: null,                 /* 문구 8개(상단·배지·제목·부제·인용구·본문·하단·저작권)마다 그림자·외곽선 켜기/끄기. null 이면 textHalo 값을 따른다 */
+    textShadowColors: {                  /* 문구 8개마다 그림자·외곽선 색. 'auto' = 기존 자동 가독성 색, 아니면 #RRGGBB */
+      header: 'auto', badge: 'auto', title: 'auto', subtitle: 'auto', quote: 'auto', body: 'auto', footer: 'auto', copyright: 'auto'
+    },
     textStyles: {                        /* 문구마다 자리 · 크기 · 가로 폭 · 색 */
       header: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
       badge: { x: 0, y: 0, size: 100, width: 100, color: 'template' },
@@ -1223,14 +1248,33 @@
   }
 
   /* ---------- 글씨체 · 글씨색 ---------- */
-  function titleFam(base){
-    var o = FONT_OPTIONS[state.titleFont];
+  /* 문구 8개별 글씨체 — 상단·배지·제목·부제·인용구·본문·하단·저작권 각각 따로 고른다.
+     'template' 이면 그 자리의 템플릿 기본 글씨체(글씨마다 다름), 아니면 고른 폰트. */
+  function isFontId(id){ return typeof id === 'string' && (!!FONT_OPTIONS[id] || /^custom_/.test(id)); }
+  function normalizeFontId(id){
+    if (typeof id !== 'string' || !id) return 'template';
+    return isFontId(id) ? id : 'template';
+  }
+  function ensurePartFonts(){
+    if (!state.partFonts || typeof state.partFonts !== 'object') state.partFonts = {};
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      var p = TEXT_PARTS[i];
+      state.partFonts[p] = normalizeFontId(state.partFonts[p]);
+    }
+    return state.partFonts;
+  }
+  function partFont(part){
+    if (!part) return 'template';
+    ensurePartFonts();
+    return state.partFonts[part] || 'template';
+  }
+  function partFamily(part, base){
+    var id = partFont(part);
+    var o = (id && id !== 'template') ? FONT_OPTIONS[id] : null;
     return (o && o.fam) ? o.fam : base;
   }
-  function quoteFam(base){
-    var o = FONT_OPTIONS[state.titleFont];
-    return (state.quoteFont && o && o.fam) ? o.fam : base;
-  }
+  function titleFam(base){ return partFamily('title', base); }
+  function quoteFam(base){ return partFamily('quote', base); }
   function customInk(){
     /* 여덟 덩어리가 모두 같은 색이면 구분선까지 그 색으로 맞춘다(예전 '전체 글씨' 느낌) */
     ensureTextStyles();
@@ -1256,6 +1300,17 @@
   function titleShadowOn(ctx, blur, alpha, part){
     ctx._halo = null;
     if (part && !haloPartOn(part)){ shadowOff(ctx); return; }
+    /* 이 문구에 고른 그림자 색이 있으면 바탕·글씨 밝기와 상관없이 그 색으로 그림자를 준다 */
+    var picked = part ? customShadowColor(part) : null;
+    if (picked){
+      var prgba = hexToRgba(picked, 0.6);
+      if (prgba){
+        ctx.shadowColor = prgba;
+        ctx.shadowBlur = Math.min(24, Math.max(10, Math.round(blur || 18)));
+        ctx.shadowOffsetY = 3;
+        return;
+      }
+    }
     var c = part ? partColor(part) : customInk();
     if (lightTheme()){
       /* 밝은 바탕의 제목·배지 — 진한 글씨라 이미 읽히지만, 그림자·외곽선을 켠 문구에는 옅은 그림자를 준다 */
@@ -1278,6 +1333,18 @@
   function haloOn(ctx, part, ink){
     ctx._halo = null;
     if (!haloPartOn(part)){ shadowOff(ctx); return; }
+    /* 이 문구에 고른 그림자·외곽선 색이 있으면 후광과 외곽선을 그 색으로 그린다 */
+    var picked = part ? customShadowColor(part) : null;
+    if (picked){
+      var psc = hexToRgba(picked, 0.9), poc = hexToRgba(picked, 0.82);
+      if (psc && poc){
+        ctx.shadowColor = psc;
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 0;
+        ctx._halo = { color: poc };
+        return;
+      }
+    }
     var c = part ? partColor(part) : ((customInk() && allInk()) ? customInk() : null);
     var probe = c || ink || null;
     var lightInk = probe ? (hexLum(probe) > 0.55) : !lightTheme();
@@ -1777,6 +1844,40 @@
     return state.textHalo !== false;
   }
 
+  /* 문구별 그림자·외곽선 색 — 'auto' 면 지금까지처럼 바탕·글씨 밝기에 맞춘 자동 색.
+     예전 저장값(textShadowColors 없음)은 모든 문구 'auto' 라서 예전 모습 그대로다. */
+  function normalizeShadowColor(c){
+    if (typeof c !== 'string') return 'auto';
+    var s = c.trim();
+    if (!s || s === 'auto' || s === 'template') return 'auto';
+    if (/^#[0-9a-fA-F]{3}$/.test(s) || /^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
+    return 'auto';
+  }
+  function ensureTextShadowColors(){
+    if (!state.textShadowColors || typeof state.textShadowColors !== 'object') state.textShadowColors = {};
+    for (var i = 0; i < TEXT_PARTS.length; i++){
+      var p = TEXT_PARTS[i];
+      state.textShadowColors[p] = normalizeShadowColor(state.textShadowColors[p]);
+    }
+    return state.textShadowColors;
+  }
+  function partShadowColor(part){
+    if (!part) return 'auto';
+    ensureTextShadowColors();
+    return state.textShadowColors[part] || 'auto';
+  }
+  function customShadowColor(part){
+    var c = partShadowColor(part);
+    return (c && c !== 'auto') ? c : null;
+  }
+  function hexToRgba(hex, alpha){
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+    if (!isFinite(r) || !isFinite(g) || !isFinite(b)) return null;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + (alpha == null ? 1 : alpha) + ')';
+  }
+
   /* 이동 범위 — 1080×1350 캔버스 어디로든 옮길 수 있게 넓게 잡는다.
      글자 덩어리는 템플릿마다 시작 자리가 달라서(왼쪽 62~72 · 오른쪽 정렬 1008 · 가운데 540,
      위 100~520 · 아래 380~1324), 좌우 ±900 · 위아래 ±1000 이면
@@ -1880,10 +1981,7 @@
   /* ============================================================
      공통 서체 · 장식
      ============================================================ */
-  function subFam(base){
-    var o = FONT_OPTIONS[state.titleFont];
-    return (o && o.fam) ? o.fam : base;
-  }
+  function subFam(base){ return partFamily('subtitle', base); }
 
   function ruleLine(ctx, x1, x2, y, color, alpha, h){
     ctx.save();
@@ -1907,16 +2005,16 @@
     var size = 22 * k, tw = 0, vw = 0;
     var maxW = Math.min(pwidth('header', 610), W - 260);
     if (txt){
-      setFont(ctx, '600', size, F.sans);
+      setFont(ctx, '600', size, partFamily('header', F.sans));
       while (measureSpaced(ctx, txt, 2.6 * k) > maxW && size > 9){
         size -= 1;
-        setFont(ctx, '600', size, F.sans);
+        setFont(ctx, '600', size, partFamily('header', F.sans));
       }
       drawSpaced(ctx, txt, 72, y, 2.6 * k, 'left');
       tw = measureSpaced(ctx, txt, 2.6 * k);
     }
     if (vol){
-      setFont(ctx, '700', 21 * k, F.narrow);
+      setFont(ctx, '700', 21 * k, partFamily('header', F.narrow));
       vw = measureSpaced(ctx, vol, 3.6 * k);
       drawSpaced(ctx, vol, W - 72, y, 3.6 * k, 'right');
     }
@@ -1942,11 +2040,11 @@
     ctx.fillStyle = partInk('footer', baseColor);
     haloOn(ctx, 'footer');
     var size = 22 * k;
-    setFont(ctx, '500', size, F.sans);
+    setFont(ctx, '500', size, partFamily('footer', F.sans));
     var maxW = Math.min(pwidth('footer', 700), W - 144);
     while (measureSpaced(ctx, txt, 1.2 * k) > maxW && size > 9){
       size -= 1;
-      setFont(ctx, '500', size, F.sans);
+      setFont(ctx, '500', size, partFamily('footer', F.sans));
     }
     var x = align === 'right' ? W - 72 : (align === 'center' ? W / 2 : 72);
     var tw = measureSpaced(ctx, txt, 1.2 * k);
@@ -2001,7 +2099,7 @@
     haloOn(ctx, 'copyright');
     var yy = y || 1324;
     var size = 16 * k, lh = Math.round(size * 1.5), spacing = 0.5 * k;
-    setFont(ctx, '400', size, F.sans);
+    setFont(ctx, '400', size, partFamily('copyright', F.sans));
     var maxW = Math.min(pwidth('copyright', 560), W - 144);
     var lines = wrapSpaced(ctx, t, maxW, spacing);
     for (var i = 0; i < lines.length; i++){
@@ -2021,7 +2119,7 @@
     if (!text) return;
     k = k || 1;
     ctx.save();
-    setFont(ctx, italic ? 'italic 700' : '700', 26 * k, italic ? F.bodoni : F.sans);
+    setFont(ctx, italic ? 'italic 700' : '700', 26 * k, partFamily('badge', italic ? F.bodoni : F.sans));
     var tw = measureSpaced(ctx, text, 6 * k);
     var padX = 22 * k, h = 46 * k;
     roundRectPath(ctx, x, y, tw + padX * 2, h, 2);
@@ -2079,7 +2177,7 @@
     if (s.label){
       var bk = partK('badge');
       var btxt = String(s.label).toUpperCase();
-      setFont(ctx, '700', 27 * bk, F.bodoni);
+      setFont(ctx, '700', 27 * bk, partFamily('badge', F.bodoni));
       ctx.fillStyle = partInk('badge', INK.mid());
       haloOn(ctx, 'badge');
       drawSpaced(ctx, btxt, W - 72, 306, 8 * bk, 'right');
@@ -2114,7 +2212,7 @@
     beginText(ctx, 'body');
     if (s.body){
       var ok = partK('body'), osize = 21 * ok, olh = 32 * ok;
-      setFont(ctx, '400', osize, F.sans);
+      setFont(ctx, '400', osize, partFamily('body', F.sans));
       ctx.fillStyle = partInk('body', INK.soft());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 336)).slice(0, 3);
@@ -2156,7 +2254,7 @@
       tagBanner(ctx, btxt, 72, 186, partInk('badge', '#F7F2E7'), bfill, true, bk);
       if (state.mode === 'text'){
         ctx.save();
-        setFont(ctx, 'italic 700', 26 * bk, F.bodoni);
+        setFont(ctx, 'italic 700', 26 * bk, partFamily('badge', F.bodoni));
         var bw = measureSpaced(ctx, btxt, 6 * bk) + 44 * bk;
         markHit('badge', 72, 186, Math.max(bw, 40), 46 * bk);
         ctx.restore();
@@ -2209,7 +2307,7 @@
     beginText(ctx, 'body');
     if (s.body){
       var ok = partK('body'), osize = 22 * ok, olh = 34 * ok;
-      setFont(ctx, '400', osize, F.sans);
+      setFont(ctx, '400', osize, partFamily('body', F.sans));
       ctx.fillStyle = partInk('body', INK.soft());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 380)).slice(0, 5);
@@ -2223,7 +2321,7 @@
       var fk = partK('footer');
       beginText(ctx, 'footer');
       ctx.save();
-      setFont(ctx, '500', 26 * fk, F.sans);
+      setFont(ctx, '500', 26 * fk, partFamily('footer', F.sans));
       ctx.fillStyle = partInk('footer', INK.soft());
       haloOn(ctx, 'footer');
       var ft = String(s.footer);
@@ -2232,7 +2330,7 @@
       var fmax = Math.min(pwidth('footer', 560), 700);
       while (fw > fmax && fs > 11){
         fs -= 1;
-        setFont(ctx, '500', fs, F.sans);
+        setFont(ctx, '500', fs, partFamily('footer', F.sans));
         fw = measureSpaced(ctx, ft, 2 * fk);
       }
       drawSpaced(ctx, ft, W / 2, 1262, 2 * fk, 'center');
@@ -2253,9 +2351,10 @@
 
     if (s.label){
       var big = String(s.label).toUpperCase();
-      var bt = autoSize(ctx, big, F.bodoni, '700', 936, 248, 76, 1, 'badge');
+      var bfam = partFamily('badge', F.bodoni);
+      var bt = autoSize(ctx, big, bfam, '700', 936, 248, 76, 1, 'badge');
       beginText(ctx, 'badge');
-      setFont(ctx, '700', bt.size, F.bodoni);
+      setFont(ctx, '700', bt.size, bfam);
       ctx.fillStyle = partInk('badge', INK.strong());
       titleShadowOn(ctx, 30, 0.45, 'badge');
       ctx.fillText(bt.lines[0], 68, 344);
@@ -2299,7 +2398,7 @@
       beginText(ctx, 'body');
       if (s.body){
         var ok = partK('body'), osize = 22 * ok, olh = 32 * ok;
-        setFont(ctx, '400', osize, F.sans);
+        setFont(ctx, '400', osize, partFamily('body', F.sans));
         ctx.fillStyle = partInk('body', INK.soft());
         haloOn(ctx, 'body');
         var bl = wrapLines(ctx, s.body, pwidth('body', 470)).slice(0, 3);
@@ -2335,7 +2434,7 @@
 
     beginText(ctx, 'badge');
     if (s.label){
-      setFont(ctx, '700', 23 * partK('badge'), F.sans);
+      setFont(ctx, '700', 23 * partK('badge'), partFamily('badge', F.sans));
       ctx.fillStyle = partInk('badge', INK.gold());
       var btxt = String(s.label).toUpperCase();
       haloOn(ctx, 'badge');
@@ -2385,7 +2484,7 @@
     beginText(ctx, 'body');
     if (s.body){
       var ok = partK('body'), osize = 25 * ok, olh = 42 * ok;
-      setFont(ctx, '400', osize, F.sans);
+      setFont(ctx, '400', osize, partFamily('body', F.sans));
       ctx.fillStyle = partInk('body', INK.soft());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 350)).slice(0, 5);
@@ -2423,9 +2522,10 @@
 
     if (s.label){
       var big = String(s.label).toUpperCase();
-      var bt = autoSize(ctx, big, F.bodoni, '700', 950, 232, 78, 1, 'badge');
+      var bfam = partFamily('badge', F.bodoni);
+      var bt = autoSize(ctx, big, bfam, '700', 950, 232, 78, 1, 'badge');
       beginText(ctx, 'badge');
-      setFont(ctx, '700', bt.size, F.bodoni);
+      setFont(ctx, '700', bt.size, bfam);
       ctx.fillStyle = partInk('badge', INK.strong());
       titleShadowOn(ctx, 18, 0.32, 'badge');
       ctx.fillText(bt.lines[0], 62, 330);
@@ -2488,7 +2588,7 @@
     beginText(ctx, 'body');
     if (s.body){
       var ok = partK('body'), osize = 22 * ok, olh = 32 * ok;
-      setFont(ctx, '400', osize, F.sans);
+      setFont(ctx, '400', osize, partFamily('body', F.sans));
       ctx.fillStyle = partInk('body', INK.soft());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 350)).slice(0, 4);
@@ -2502,7 +2602,7 @@
       var fk = partK('footer');
       beginText(ctx, 'footer');
       ctx.save();
-      setFont(ctx, '500', 30 * fk, F.sans);
+      setFont(ctx, '500', 30 * fk, partFamily('footer', F.sans));
       ctx.fillStyle = partInk('footer', INK.strong());
       haloOn(ctx, 'footer');
       var ft = String(s.footer);
@@ -2511,7 +2611,7 @@
       var fmax = Math.min(pwidth('footer', 470), W - 72 - 220);
       while (fw > fmax && fs2 > 12){
         fs2 -= 1;
-        setFont(ctx, '500', fs2, F.sans);
+        setFont(ctx, '500', fs2, partFamily('footer', F.sans));
         fw = measureSpaced(ctx, ft, 1.5 * fk);
       }
       drawSpaced(ctx, ft, 72, 1246, 1.5 * fk, 'left');
@@ -2531,7 +2631,7 @@
     beginText(ctx, 'badge');
     if (s.label){
       var bk = partK('badge');
-      setFont(ctx, '700', 27 * bk, F.bodoni);
+      setFont(ctx, '700', 27 * bk, partFamily('badge', F.bodoni));
       ctx.fillStyle = partInk('badge', INK.gold());
       var btxt = String(s.label).toUpperCase();
       haloOn(ctx, 'badge');
@@ -2576,7 +2676,7 @@
     if (s.body){
       var ok = partK('body'), osize = 21 * ok, olh = 32 * ok;
       ruleLine(ctx, 72, 186, under + 36, INK.gold(), 0.8, 2);
-      setFont(ctx, '400', osize, F.sans);
+      setFont(ctx, '400', osize, partFamily('body', F.sans));
       ctx.fillStyle = partInk('body', INK.soft());
       haloOn(ctx, 'body');
       var bl = wrapLines(ctx, s.body, pwidth('body', 470)).slice(0, 4);
@@ -3678,28 +3778,59 @@
       b.type = 'button';
       b.className = 'chip';
       b.dataset.font = id;
-      b.setAttribute('aria-pressed', state.titleFont === id ? 'true' : 'false');
+      b.setAttribute('aria-pressed', 'false');
       b.textContent = o.label;
       if (o.fam) b.style.fontFamily = o.fam;
       b.style.fontSize = '13px';
       if (o.custom) b.style.borderColor = 'var(--gold-soft)';
-      b.addEventListener('click', function(){
-        state.titleFont = id;
-        syncFontChips();
-        render();
-        saveSoon();
-        toast(id === 'template' ? '템플릿 기본 글씨체로 돌아갔어요' : o.label + ' 글씨체를 적용했어요');
-      });
+      b.addEventListener('click', function(){ setPartFont(id); });
       fontChips.appendChild(b);
     });
   }
+  function fontLabel(id){
+    if (id === 'template') return '템플릿 기본';
+    return (FONT_OPTIONS[id] && FONT_OPTIONS[id].label) ? FONT_OPTIONS[id].label : id;
+  }
+  /* 글씨체 — 지금 고른 문구 하나에만 적용한다(상단·배지·제목·부제·인용구·본문·하단·저작권).
+     내 폰트(custom_N)도 같은 길로 들어온다. */
+  function setPartFont(id, part, silent){
+    var p = part || currentPart();
+    if (p === 'logo' || TEXT_PARTS.indexOf(p) < 0){
+      if (!silent) toast('글씨체를 바꿀 문구를 먼저 골라 주세요');
+      return false;
+    }
+    ensurePartFonts();
+    var fid = normalizeFontId(id);
+    state.partFonts[p] = fid;
+    if (p === 'title') state.titleFont = fid;        /* 예전 저장값 호환 — 제목 글씨체는 titleFont 와 같은 값 */
+    syncFontChips();
+    render();
+    if (!silent){
+      saveSoon();
+      toast(PART_LABEL[p] + ' 글씨체를 ' + fontLabel(fid) + '으로 바꿨어요');
+    }
+    return true;
+  }
+  function applyFontAll(){
+    var p = currentPart();
+    if (p === 'logo' || TEXT_PARTS.indexOf(p) < 0){ toast('글씨체를 바꿀 문구를 먼저 골라 주세요'); return; }
+    ensurePartFonts();
+    var fid = state.partFonts[p];
+    for (var i = 0; i < TEXT_PARTS.length; i++) state.partFonts[TEXT_PARTS[i]] = fid;
+    state.titleFont = fid;
+    syncFontChips();
+    render();
+    saveSoon();
+    toast('모든 문구를 ' + fontLabel(fid) + ' 글씨체로 바꿨어요');
+  }
   function syncFontChips(){
+    var p = currentPart();
+    var cur = (p === 'logo') ? 'template' : partFont(p);
     var cs = fontChips.querySelectorAll('button');
     for (var i = 0; i < cs.length; i++){
-      cs[i].setAttribute('aria-pressed', cs[i].dataset.font === state.titleFont ? 'true' : 'false');
+      cs[i].setAttribute('aria-pressed', cs[i].dataset.font === cur ? 'true' : 'false');
     }
-    var qf = $('quoteFontChip');
-    if (qf) qf.setAttribute('aria-pressed', state.quoteFont ? 'true' : 'false');
+    if ($('fontTargetLab')) $('fontTargetLab').textContent = '· ' + (p === 'logo' ? '문구' : PART_LABEL[p]) + '에 적용';
   }
 
   /* ---------- 내 폰트 파일 (.ttf / .otf / .woff2) ---------- */
@@ -3714,13 +3845,19 @@
     if (dataUrl) CUSTOM_FONTS[id] = { label: label, family: family, dataUrl: dataUrl };
     buildFontChips();
     if (!quiet){
-      state.titleFont = id;
-      state.quoteFont = true;
+      /* 내 폰트도 지금 고른 문구 하나에 바로 적용된다 (여러 문구는 골라 가며) */
+      var p = currentPart();
+      if (p === 'logo' || TEXT_PARTS.indexOf(p) < 0) p = 'title';
+      ensurePartFonts();
+      state.partFonts[p] = id;
+      if (p === 'title') state.titleFont = id;
       if ($('fontFileName')) $('fontFileName').textContent = label;
       syncFontChips();
       render();
       saveSoon();
+      return p;
     }
+    return null;
   }
 
   function saveCustomFonts(){
@@ -3748,10 +3885,10 @@
       return Promise.reject(e);
     }
     return face.load().then(function(){
-      addUserFont(id, label, family, dataUrl, false);
+      var p = addUserFont(id, label, family, dataUrl, false);
       saveCustomFonts();
       render();
-      toast('내 폰트를 넣었어요 · 제목·부제·인용구에 적용됩니다');
+      toast('내 폰트를 넣었어요 · ' + (p ? PART_LABEL[p] : '문구') + ' 글씨체로 적용했어요');
     });
   }
 
@@ -3807,13 +3944,7 @@
   }
   $('fontPickBtn').addEventListener('click', function(){ fontInput.value = ''; fontInput.click(); });
   fontInput.addEventListener('change', function(){ handleFontFile(fontInput.files && fontInput.files[0]); });
-  $('quoteFontChip').addEventListener('click', function(){
-    state.quoteFont = !state.quoteFont;
-    syncFontChips();
-    render();
-    saveSoon();
-    toast(state.quoteFont ? '인용구에도 같은 글씨체를 썼어요' : '인용구는 템플릿 글씨체로 돌아갔어요');
-  });
+  if ($('fontApplyAll')) $('fontApplyAll').addEventListener('click', applyFontAll);
 
   /* ---------- 문구 꾸미기 — 문구 선택 · 크기 · 색 ---------- */
   var partChipsWrap = $('partChips');
@@ -3872,6 +4003,8 @@
     if ($('partWidthLab')) $('partWidthLab').textContent = lab + ' 가로 폭';
     if ($('haloChip')) $('haloChip').setAttribute('aria-pressed', ((p === 'logo') ? (state.textHalo !== false) : haloPartOn(p)) ? 'true' : 'false');
     syncColorSwatches();
+    syncShadowSwatches();
+    syncFontChips();
     syncTextUI();
   }
   function setPartSize(v){
@@ -3986,6 +4119,79 @@
     saveSoon();
     toast(PART_LABEL[p] + ' 글씨 색을 ' + (c === 'template' || !c ? '템플릿 기본 색' : c) + '으로 바꿨어요');
   }
+
+  /* 그림자 색 — 지금 고른 문구의 그림자·외곽선 색만 바꾼다.
+     그림자가 꺼져 있는 문구에 색을 고르면 자동으로 그 문구 그림자를 켜 준다. */
+  var shadowWrap = $('shadowSwatches');
+  var shadowPickEl = null;
+  if (shadowWrap){
+    SHADOW_COLORS.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (c.id === 'auto' ? ' tplswatch' : '');
+      b.dataset.shadow = c.id;
+      b.setAttribute('aria-pressed', 'false');
+      b.title = c.label;
+      b.setAttribute('aria-label', '그림자 색 ' + c.label);
+      if (c.id === 'auto') b.textContent = '기본';
+      else b.style.background = c.id;
+      b.addEventListener('click', function(){ setPartShadowColor(c.id); });
+      shadowWrap.appendChild(b);
+    });
+    shadowPickEl = document.createElement('input');
+    shadowPickEl.type = 'color';
+    shadowPickEl.className = 'swatch colorpick';
+    shadowPickEl.value = '#111827';
+    shadowPickEl.title = '그림자 색 직접 고르기';
+    shadowPickEl.setAttribute('aria-label', '그림자 색 직접 고르기');
+    shadowPickEl.addEventListener('input', function(){ setPartShadowColor(shadowPickEl.value.toUpperCase()); });
+    shadowWrap.appendChild(shadowPickEl);
+  }
+  function syncShadowSwatches(){
+    if (!shadowWrap) return;
+    var p = currentPart();
+    var cur = (p === 'logo') ? 'auto' : partShadowColor(p);
+    var bs = shadowWrap.querySelectorAll('button.swatch');
+    var isPreset = false;
+    for (var j = 0; j < SHADOW_COLORS.length; j++){
+      if (bs[j]) bs[j].setAttribute('aria-pressed', SHADOW_COLORS[j].id === cur ? 'true' : 'false');
+      if (SHADOW_COLORS[j].id === cur) isPreset = true;
+    }
+    var custom = cur !== 'auto' && !isPreset;
+    if (shadowPickEl){
+      if (custom){
+        shadowPickEl.value = cur;
+        shadowPickEl.style.background = cur;
+        shadowPickEl.classList.add('picked');
+      } else {
+        shadowPickEl.style.background = '';
+        shadowPickEl.classList.remove('picked');
+      }
+    }
+  }
+  function setPartShadowColor(c, part, silent){
+    var p = part || currentPart();
+    if (p === 'logo' || TEXT_PARTS.indexOf(p) < 0){
+      if (!silent) toast('그림자 색을 바꿀 문구를 먼저 골라 주세요');
+      return false;
+    }
+    ensureTextHaloParts();
+    ensureTextShadowColors();
+    var v = normalizeShadowColor(c);
+    state.textShadowColors[p] = v;
+    var turnedOn = false;
+    if (v !== 'auto' && !haloPartOn(p)){
+      state.textHaloParts[p] = true;
+      turnedOn = true;
+    }
+    syncTextStyleUI();
+    render();
+    if (!silent){
+      saveSoon();
+      toast(PART_LABEL[p] + ' 그림자 색을 ' + (v === 'auto' ? '기본(자동)' : v) + '으로 바꿨어요' + (turnedOn ? ' · 그림자도 켰어요' : ''));
+    }
+    return true;
+  }
   function applyInkAll(c){
     ensureTextStyles();
     for (var i = 0; i < TEXT_PARTS.length; i++) state.textStyles[TEXT_PARTS[i]].color = c || 'template';
@@ -4005,6 +4211,11 @@
       state.textStyles[p] = newTextStyle();
       ensureTextHaloParts();
       state.textHaloParts[p] = true;          /* 그림자·외곽선도 기본(켜짐)으로 */
+      ensureTextShadowColors();
+      state.textShadowColors[p] = 'auto';    /* 그림자 색도 기본(자동)으로 */
+      ensurePartFonts();
+      state.partFonts[p] = 'template';        /* 글씨체도 템플릿 기본으로 */
+      if (p === 'title') state.titleFont = 'template';
       syncTextStyleUI();
       render();
       saveSoon();
@@ -4226,6 +4437,11 @@
      ============================================================ */
   var saveTimer = null;
   function settingsSnapshot(){
+    /* 예전 저장값 호환 — titleFont·quoteFont·quoteUseTitleFont 는 이제 partFonts 에서 계산해 채운다 */
+    ensurePartFonts();
+    state.titleFont = state.partFonts.title;
+    state.quoteFont = (state.partFonts.quote === state.partFonts.title);
+    state.quoteUseTitleFont = state.quoteFont;
     return {
       template: state.template,
       header: state.header,
@@ -4249,6 +4465,8 @@
       pop: state.pop,
       titleFont: state.titleFont,
       quoteFont: state.quoteFont,
+      quoteUseTitleFont: state.quoteUseTitleFont,
+      partFonts: ensurePartFonts(),
       titleColor: state.titleColor,
       colorScope: state.colorScope,
       titleScale: state.titleScale,
@@ -4259,6 +4477,7 @@
       textStyles: state.textStyles,
       textHalo: state.textHalo,
       textHaloParts: ensureTextHaloParts(),
+      textShadowColors: ensureTextShadowColors(),
       copyright: state.copyright
     };
   }
@@ -4281,6 +4500,9 @@
       if (!('frame' in obj)) state.frame = { pos: LEGACY_FRAME.pos, tone: LEGACY_FRAME.tone, strength: LEGACY_FRAME.strength, custom: null };
       var modeLoaded = false;
       var scopeLoaded = false;
+      var partFontsLoaded = false;   /* 새 저장값 partFonts 가 있는지 */
+      var quoteFontLoaded = false;   /* 예전 저장값 quoteFont · quoteUseTitleFont */
+      var legacyQuoteFont = true;
       for (var k in obj){
         if (k === 'focus' && obj.focus && typeof obj.focus === 'object'){
           state.focus = {
@@ -4348,6 +4570,28 @@
               if (typeof obj.textHaloParts[hp] === 'boolean') state.textHaloParts[hp] = obj.textHaloParts[hp];
             }
           }
+        } else if (k === 'textShadowColors'){
+          /* 문구별 그림자·외곽선 색 — 예전 저장값에는 없다(아래 ensureTextShadowColors 가 모두 'auto' 로 채운다) */
+          if (obj.textShadowColors && typeof obj.textShadowColors === 'object'){
+            if (!state.textShadowColors || typeof state.textShadowColors !== 'object') state.textShadowColors = {};
+            for (var ci = 0; ci < TEXT_PARTS.length; ci++){
+              var cp = TEXT_PARTS[ci];
+              if (typeof obj.textShadowColors[cp] === 'string') state.textShadowColors[cp] = normalizeShadowColor(obj.textShadowColors[cp]);
+            }
+          }
+        } else if (k === 'partFonts'){
+          /* 문구 8개별 글씨체 — 새 저장값. 예전 저장값에는 없어서 아래에서 titleFont·quoteFont 로 옮긴다 */
+          if (obj.partFonts && typeof obj.partFonts === 'object'){
+            if (!state.partFonts || typeof state.partFonts !== 'object') state.partFonts = {};
+            for (var fi = 0; fi < TEXT_PARTS.length; fi++){
+              var fp = TEXT_PARTS[fi];
+              if (typeof obj.partFonts[fp] === 'string') state.partFonts[fp] = normalizeFontId(obj.partFonts[fp]);
+            }
+            partFontsLoaded = true;
+          }
+        } else if (k === 'quoteFont' || k === 'quoteUseTitleFont'){
+          /* 예전 저장값 — 인용구가 제목 글씨체를 같이 쓰던 스위치(저장 이름이 quoteFont 또는 quoteUseTitleFont) */
+          if (typeof obj[k] === 'boolean'){ legacyQuoteFont = obj[k]; quoteFontLoaded = true; }
         } else if (k === 'titleFont'){
           if (FONT_OPTIONS[obj.titleFont] || /^custom_/.test(String(obj.titleFont))) state.titleFont = obj.titleFont;
         } else if (k === 'titleColor') {
@@ -4374,6 +4618,25 @@
       }
       ensureTextStyles();
       ensureTextHaloParts();
+      ensureTextShadowColors();
+      ensurePartFonts();
+      if (!partFontsLoaded){
+        /* 예전 저장값 호환 — 글씨체 하나(titleFont)가 제목·부제(+인용구)에 함께 쓰이던 때 그 모습 그대로.
+           인용구는 quoteUseTitleFont(또는 quoteFont)가 켜져 있으면 제목 글씨체, 꺼져 있으면 템플릿 기본. */
+        var legacyTf = normalizeFontId(state.titleFont);
+        state.partFonts.header = 'template';
+        state.partFonts.badge = 'template';
+        state.partFonts.title = legacyTf;
+        state.partFonts.subtitle = legacyTf;
+        state.partFonts.quote = (quoteFontLoaded ? legacyQuoteFont : state.quoteFont) ? legacyTf : 'template';
+        state.partFonts.body = 'template';
+        state.partFonts.footer = 'template';
+        state.partFonts.copyright = 'template';
+      }
+      /* 예전 호환 필드도 새 partFonts 와 같은 값으로 맞춰 둔다 */
+      state.titleFont = state.partFonts.title;
+      state.quoteFont = (state.partFonts.quote === state.partFonts.title);
+      state.quoteUseTitleFont = state.quoteFont;
       /* 예전 저장값(제목·인용구 두 덩어리 + 전역 색·크기)을 여덟 덩어리로 옮긴다 */
       if (!obj.textStyles){
         var oldT = (obj.text && typeof obj.text === 'object') ? obj.text : {};
@@ -5520,6 +5783,7 @@
       if (patch.width != null) st.width = Math.max(40, Math.min(300, Math.round(patch.width)));
       if (patch.color != null) st.color = patch.color;
       if (patch.halo != null) setPartHalo(!!patch.halo, p, true);
+      if (patch.shadow != null) setPartShadowColor(patch.shadow, p, true);
       syncTextStyleUI();
       render();
       return st;
@@ -5530,6 +5794,15 @@
     halo: function(part){ return haloPartOn(part); },
     setHalo: function(part, on){ return setPartHalo(!!on, part); },
     setAllHalo: function(on){ setAllHalo(!!on); },
+    /* 문구별 그림자·외곽선 색 — 'auto' = 자동 가독성 색, 아니면 #RRGGBB */
+    shadowColors: function(){ return ensureTextShadowColors(); },
+    shadowColor: function(part){ return partShadowColor(part); },
+    setShadowColor: function(part, color){ return setPartShadowColor(color, part); },
+    /* 문구별 글씨체 — 확인·자동 시험용 */
+    partFonts: function(){ return ensurePartFonts(); },
+    fontOf: function(part){ return partFont(part); },
+    setFontOf: function(part, id){ return setPartFont(id, part); },
+    applyFontAll: applyFontAll,
     /* 로고 자리 — 확인·자동 시험용 */
     logoBox: function(){ return logoBox(); },
     logoBaseBox: function(){ return logoBaseBox(); },
